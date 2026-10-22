@@ -30,18 +30,29 @@ describe("DisplayControl", () => {
 		expect(onSend).toHaveBeenCalledTimes(1);
 	});
 
-	it("durante o envio o botão mostra Enviando… e fica desabilitado", () => {
-		setup("sending");
-		expect(screen.getByRole("button", { name: "Enviando…" })).toBeDisabled();
+	it("durante o envio o botão mostra Enviando…, fica aria-disabled (mantém o foco) e ignora cliques", () => {
+		const { onSend } = setup("sending");
+		const botao = screen.getByRole("button", { name: "Enviando…" });
+		expect(botao).toHaveAttribute("aria-disabled", "true");
+		expect(botao).not.toBeDisabled();
+		fireEvent.click(botao);
+		expect(onSend).not.toHaveBeenCalled();
 	});
 
-	it("mostra Enviado após sucesso", () => {
+	it("anuncia o status do envio numa região aria-live", () => {
 		setup("success");
-		expect(screen.getByText("Enviado")).toBeInTheDocument();
+		const regiao = screen.getByRole("status");
+		expect(regiao).toHaveAttribute("aria-live", "polite");
+		expect(regiao).toHaveTextContent("Enviado");
 	});
 
-	it("mostra Falha ao enviar após erro", () => {
+	it("anuncia Falha ao enviar após erro", () => {
 		setup("error");
-		expect(screen.getByText("Falha ao enviar")).toBeInTheDocument();
+		expect(screen.getByRole("status")).toHaveTextContent("Falha ao enviar");
+	});
+
+	it("a região de status fica vazia sem envio", () => {
+		setup("idle");
+		expect(screen.getByRole("status")).toBeEmptyDOMElement();
 	});
 });

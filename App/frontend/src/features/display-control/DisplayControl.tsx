@@ -18,6 +18,13 @@ const SEND_LABEL: Record<SendStatus, string> = {
 	error: "Falha ao enviar",
 };
 
+const ANNOUNCEMENT: Record<SendStatus, string> = {
+	idle: "",
+	sending: "Enviando…",
+	success: "Enviado",
+	error: "Falha ao enviar",
+};
+
 const BUTTON =
 	"flex-1 rounded-2xl px-5 py-3 text-sm font-medium outline-none transition-colors focus-visible:ring-2 focus-visible:ring-black/60";
 
@@ -42,9 +49,10 @@ export function DisplayControl({
 				<motion.button
 					type="button"
 					whileTap={{ scale: 0.97 }}
-					disabled={status === "sending"}
-					className={`${BUTTON} bg-neutral-900 text-white hover:bg-neutral-800 disabled:opacity-70 ${status === "error" ? "ring-2 ring-red-500/70" : ""}`}
-					onClick={onSend}
+					aria-disabled={status === "sending"}
+					className={`${BUTTON} bg-neutral-900 text-white hover:bg-neutral-800 aria-disabled:opacity-70 ${status === "error" ? "ring-2 ring-red-500/70" : ""}`}
+					// aria-disabled em vez de disabled: o botão desabilitado perderia o foco do teclado.
+					onClick={() => status !== "sending" && onSend()}
 				>
 					<AnimatePresence mode="wait" initial={false}>
 						<motion.span
@@ -60,6 +68,9 @@ export function DisplayControl({
 					</AnimatePresence>
 				</motion.button>
 			</div>
+			<p role="status" aria-live="polite" className="sr-only">
+				{ANNOUNCEMENT[status]}
+			</p>
 		</div>
 	);
 }
