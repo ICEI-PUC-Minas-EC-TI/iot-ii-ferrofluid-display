@@ -80,4 +80,31 @@ describe("PixelGrid", () => {
 		fireEvent.click(pixel(0, 2), { detail: 0 });
 		expect(dispatch).toHaveBeenCalledWith({ type: "toggle", row: 0, col: 2 });
 	});
+
+	it("só um pixel é parada de Tab (roving tabindex)", () => {
+		setup();
+		const paradas = screen
+			.getAllByRole("button")
+			.filter((b) => b.getAttribute("tabindex") === "0");
+		expect(paradas).toHaveLength(1);
+		expect(paradas[0]).toHaveAccessibleName("Pixel linha 1, coluna 1");
+	});
+
+	it("setas movem o foco entre os pixels e respeitam as bordas", () => {
+		const { pixel } = setup();
+		fireEvent.keyDown(pixel(0, 0), { key: "ArrowRight" });
+		expect(pixel(0, 1)).toHaveFocus();
+		expect(pixel(0, 1)).toHaveAttribute("tabindex", "0");
+		expect(pixel(0, 0)).toHaveAttribute("tabindex", "-1");
+		fireEvent.keyDown(pixel(0, 1), { key: "ArrowDown" });
+		expect(pixel(1, 1)).toHaveFocus();
+		fireEvent.keyDown(pixel(1, 1), { key: "ArrowDown" });
+		expect(pixel(1, 1)).toHaveFocus();
+		fireEvent.keyDown(pixel(1, 1), { key: "ArrowUp" });
+		fireEvent.keyDown(pixel(0, 1), { key: "ArrowUp" });
+		expect(pixel(0, 1)).toHaveFocus();
+		fireEvent.keyDown(pixel(0, 1), { key: "ArrowLeft" });
+		fireEvent.keyDown(pixel(0, 0), { key: "ArrowLeft" });
+		expect(pixel(0, 0)).toHaveFocus();
+	});
 });
