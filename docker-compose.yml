@@ -19,7 +19,7 @@ services:
 
   backend:
     build:
-      context: ./backend
+      context: ./App/backend
     restart: unless-stopped
     depends_on:
       mysql:
