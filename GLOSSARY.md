@@ -36,6 +36,9 @@ Termos de domínio do projeto Display de Ferrofluido. Este é o glossário que o
 |---|---|
 | **Ferrofluido** | Fluido que reage a campo magnético formando picos visuais — a "tinta" física do display. |
 | **Matriz de eletroímãs** | Grade de eletroímãs atrás de um tanque de vidro, formando os "pixels" do display; cada um precisa de controle individual e contínuo de intensidade. |
+| **Pixel** | Unidade endereçável da matriz; corresponde a exatamente um eletroímã. |
+| **Pixel ligado / desligado** | Ligado: eletroímã energizado, o ferrofluido forma pico. Desligado: eletroímã sem corrente. Na interface, ligado é preto e desligado é branco. |
+| **Quadro** | Estado de todos os pixels em um instante: o que o usuário monta e envia ao display. |
 | **Gate (Fase de Validação)** | Ponto de decisão formal na timeline onde um resultado medido é comparado contra um critério pré-definido antes de travar design downstream (ex.: [gate RPi5 vs. Teensy](./docs/adr/0002-plataforma-rpi5-vs-teensy.md)). |
 | **POC (Proof of Concept)** | Versão reduzida que valida a arquitetura, sem compromisso de escala/acabamento final. |
 | **Monorepo** | Estrutura de repositório único com pastas separadas para firmware, frontend, infraestrutura/AWS, hardware/PCB e documentação. |

@@ -24,8 +24,8 @@ O escopo é a **área do monorepo** tocada:
 | Escopo | Quando |
 |---|---|
 | `firmware` | Código C/C++ do controlador |
-| `backend` | Código Go em `backend/` |
-| `frontend` | Interface (hoje `App/`) |
+| `backend` | Código Go em `App/backend/` |
+| `frontend` | Interface em `App/frontend/` |
 | `banco-de-dados` | Schema, migrations, config do MySQL |
 | `docker` | `docker-compose.yml`, `Dockerfile`, `.env.example` |
 | `docs` | Mudança que toca só documentação (`docs/`, `GLOSSARY.md`, READMEs) |
@@ -43,7 +43,7 @@ não relacionadas — separe em commits atômicos.
 ```
 feat(backend): adiciona endpoint de telemetria
 fix(docker): corrige healthcheck do mysql
-docs: registra ADR 0003 sobre protocolo firmware-backend
+docs: registra ADR 0004 sobre protocolo firmware-backend
 chore(banco-de-dados): cria migration inicial
 ```
 

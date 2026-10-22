@@ -1,11 +1,38 @@
 # Frontend
 
-**Estado:** nada definido.
+**Estado:** stack decidida no [ADR 0003](../adr/0003-stack-frontend.md); ainda sem código.
+Vive em `App/frontend/` (a pasta `App/` também guarda `App/backend/`).
 
-A pasta `App/` do template do curso existe e está vazia — esse é o estado esperado, não um bug.
+## O que o frontend faz
+
+Só controla o display: o usuário monta um **quadro** clicando (ou arrastando sobre) **pixels** e o
+envia ao display. Pixel desligado é branco; ligado é preto. Há duas visões: **Controle** (grade +
+botões Enviar e Limpar quadro) e **Configurações** (`cols` e `rows`). Telemetria está fora do escopo,
+mas a estrutura não impede novas telas.
+
+## Stack
+
+| Camada | Escolha |
+|---|---|
+| Framework / build | React 19 + TypeScript + Vite (SPA, sem SSR) |
+| Estilo / animação | Tailwind CSS v4 + Motion; estética liquid glass em preto, cimento e branco |
+| Grid | DOM (um `<button>` por pixel), pointer events, arrastar para pintar |
+| Estado | `useReducer` local; sem store global nem roteador até a terceira visão |
+| Testes | Vitest + Testing Library |
+| Ferramentas | pnpm, Biome |
+
+## Decisões de comportamento
+
+- **Quadro:** `boolean[][]` (linhas por colunas). Intensidade contínua é assunto do backend e do firmware.
+- **Dimensão:** padrão `cols=16`, `rows=9`, editável em Configurações, salvo em `localStorage`, limites
+  de UI de 1 a 32 por eixo. Os valores são **placeholders de desenvolvimento**, não restrição do hardware.
+- **Redimensionar:** preserva a área comum ao quadro antigo e ao novo; o restante entra desligado.
+- **Envio:** módulo de serviço com `sendFrame(frame, rows, cols): Promise<void>`, hoje um mock com
+  atraso; a UI tem estados de enviando, sucesso e erro.
+- **Organização:** por funcionalidade (`src/features/display-control/`, `src/features/settings/`).
 
 ## A definir
 
-- O que o frontend faz (controle do display, visualização de telemetria, ambos?).
-- Stack e onde mora no monorepo.
-- Contrato com o backend.
+- Protocolo e contrato com o backend (REST, WebSocket ou MQTT).
+- Deploy do frontend (Fase 7; Amplify é a intenção da timeline).
+- Dimensão real da matriz (tarefa `matriz_contagem`) e se o backend passa a informá-la.

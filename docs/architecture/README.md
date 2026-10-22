@@ -11,7 +11,7 @@ Este arquivo é só o mapa. O detalhe de cada área vive no seu próprio documen
 |---|---|---|
 | Firmware (C/C++) | [`firmware.md`](./firmware.md) | Plataforma e driver em aberto ([ADR 0001](../adr/0001-driver-eletroima-i2c-vs-spi.md), [ADR 0002](../adr/0002-plataforma-rpi5-vs-teensy.md)) |
 | Backend (Go) | [`backend.md`](./backend.md) | Placeholder com `/health` |
-| Frontend | [`frontend.md`](./frontend.md) | Nada definido |
+| Frontend | [`frontend.md`](./frontend.md) | Stack decidida ([ADR 0003](../adr/0003-stack-frontend.md)); sem código ainda |
 | Banco de dados (MySQL) | [`database.md`](./database.md) | Serviço no compose, sem schema |
 | Infra (Docker) | [`infra.md`](./infra.md) | `docker-compose.yml` com `mysql` + `backend` |
 
@@ -24,8 +24,9 @@ Quando forem decididos, registre em ADR e descreva aqui em poucas linhas.
 ## Monorepo
 
 O repositório é um monorepo. As pastas `App/`, `Codigo/`, `Banco de Dados/`, `Documentacao/`,
-`Manual/` e `Apresentacao/` vêm do template do curso (IoT II, PUC Minas); `backend/` foi criada
-pelo projeto. Onde o firmware e o frontend vão viver **ainda não foi decidido**.
+`Manual/` e `Apresentacao/` vêm do template do curso (IoT II, PUC Minas). O código de software vive
+em `App/`: `App/backend/` (Go) e `App/frontend/` (React). Onde o firmware vai viver **ainda não foi
+decidido**.
 
 ## Regra de manutenção
 
