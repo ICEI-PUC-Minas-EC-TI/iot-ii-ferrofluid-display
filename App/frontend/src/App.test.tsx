@@ -47,10 +47,22 @@ describe("App", () => {
 		expect(pixels()).toHaveLength(20 * 16);
 	});
 
+	it("digitar uma dimensão não corta o desenho no meio da digitação", async () => {
+		render(<App />);
+		fireEvent.pointerDown(pixels()[10]);
+		fireEvent.pointerUp(window);
+		await abrir("Configurações");
+		await definir("Colunas", "20");
+		await abrir("Controle");
+		expect(pixels()).toHaveLength(9 * 20);
+		expect(pixels()[10]).toHaveAttribute("aria-pressed", "true");
+	});
+
 	it("restaura as dimensões salvas ao recarregar", async () => {
 		const primeira = render(<App />);
 		await abrir("Configurações");
 		await definir("Colunas", "10");
+		await userEvent.keyboard("{Enter}");
 		primeira.unmount();
 		render(<App />);
 		expect(pixels()).toHaveLength(90);
@@ -62,10 +74,13 @@ describe("App", () => {
 		fireEvent.click(screen.getByRole("button", { name: "Enviar" }));
 		expect(
 			await screen.findByRole("button", { name: "Enviando…" }),
-		).toBeDisabled();
+		).toHaveAttribute("aria-disabled", "true");
 		await abrir("Configurações");
 		await abrir("Controle");
-		expect(screen.getByRole("button", { name: "Enviando…" })).toBeDisabled();
+		expect(screen.getByRole("button", { name: "Enviando…" })).toHaveAttribute(
+			"aria-disabled",
+			"true",
+		);
 		vi.useRealTimers();
 	});
 });

@@ -25,13 +25,16 @@ export function SettingsPanel({ settings, onChange }: SettingsPanelProps) {
 		cols: String(settings.cols),
 	});
 
-	function handleChange(field: Field, text: string) {
-		setDraft((current) => ({ ...current, [field]: text }));
-		if (text.trim() === "" || !Number.isInteger(Number(text))) return;
-		onChange({
-			...settings,
-			[field]: clampDimension(Number(text), settings[field]),
-		});
+	// Aplicar a cada tecla redimensionaria o quadro no meio da digitação e descartaria pixels
+	// (digitar "20" por cima de "16" passa por cols=2). Por isso só aplica ao sair do campo ou com Enter.
+	function commit(field: Field) {
+		const text = draft[field];
+		const valid = text.trim() !== "" && Number.isInteger(Number(text));
+		const value = valid
+			? clampDimension(Number(text), settings[field])
+			: settings[field];
+		setDraft((current) => ({ ...current, [field]: String(value) }));
+		if (value !== settings[field]) onChange({ ...settings, [field]: value });
 	}
 
 	return (
@@ -49,13 +52,14 @@ export function SettingsPanel({ settings, onChange }: SettingsPanelProps) {
 							min={DIMENSION_MIN}
 							max={DIMENSION_MAX}
 							value={draft[field]}
-							onChange={(event) => handleChange(field, event.target.value)}
-							onBlur={() =>
+							onChange={(event) =>
 								setDraft((current) => ({
 									...current,
-									[field]: String(settings[field]),
+									[field]: event.target.value,
 								}))
 							}
+							onKeyDown={(event) => event.key === "Enter" && commit(field)}
+							onBlur={() => commit(field)}
 							className="rounded-xl border border-black/15 bg-white/60 px-4 py-3 text-base outline-none focus-visible:ring-2 focus-visible:ring-black/60"
 						/>
 					</label>

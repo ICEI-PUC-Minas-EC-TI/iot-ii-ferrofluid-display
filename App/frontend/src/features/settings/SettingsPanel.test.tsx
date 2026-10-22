@@ -21,18 +21,30 @@ describe("SettingsPanel", () => {
 		expect(linhas).toHaveValue(9);
 	});
 
-	it("digitar um valor válido chama onChange", async () => {
+	it("digitar não aplica; o valor só é aplicado ao sair do campo", async () => {
 		const { onChange, colunas } = setup();
 		await userEvent.clear(colunas);
 		await userEvent.type(colunas, "20");
-		expect(onChange).toHaveBeenLastCalledWith({ rows: 9, cols: 20 });
+		expect(onChange).not.toHaveBeenCalled();
+		await userEvent.tab();
+		expect(onChange).toHaveBeenCalledTimes(1);
+		expect(onChange).toHaveBeenCalledWith({ rows: 9, cols: 20 });
 	});
 
-	it("valor acima do limite é limitado a 32", async () => {
+	it("Enter aplica o valor", async () => {
+		const { onChange, colunas } = setup();
+		await userEvent.clear(colunas);
+		await userEvent.type(colunas, "12{Enter}");
+		expect(onChange).toHaveBeenCalledWith({ rows: 9, cols: 12 });
+	});
+
+	it("valor acima do limite é limitado a 32 e o campo passa a mostrar 32", async () => {
 		const { onChange, linhas } = setup();
 		await userEvent.clear(linhas);
 		await userEvent.type(linhas, "99");
-		expect(onChange).toHaveBeenLastCalledWith({ rows: 32, cols: 16 });
+		await userEvent.tab();
+		expect(onChange).toHaveBeenCalledWith({ rows: 32, cols: 16 });
+		expect(linhas).toHaveValue(32);
 	});
 
 	it("campo vazio não chama onChange e volta ao valor atual no blur", async () => {
