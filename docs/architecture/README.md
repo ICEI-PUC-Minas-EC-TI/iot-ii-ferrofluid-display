@@ -1,0 +1,34 @@
+# Arquitetura — visão geral
+
+Este arquivo é só o mapa. O detalhe de cada área vive no seu próprio documento.
+
+> **Estado:** rascunho. Só está escrito o que já existe no repositório ou foi decidido em ADR.
+> O que ainda não foi decidido aparece como **a definir** — não é omissão, é a verdade do projeto hoje.
+
+## Áreas
+
+| Área | Doc | Estado hoje |
+|---|---|---|
+| Firmware (C/C++) | [`firmware.md`](./firmware.md) | Plataforma e driver em aberto ([ADR 0001](../adr/0001-driver-eletroima-i2c-vs-spi.md), [ADR 0002](../adr/0002-plataforma-rpi5-vs-teensy.md)) |
+| Backend (Go) | [`backend.md`](./backend.md) | Placeholder com `/health` |
+| Frontend | [`frontend.md`](./frontend.md) | Nada definido |
+| Banco de dados (MySQL) | [`database.md`](./database.md) | Serviço no compose, sem schema |
+| Infra (Docker) | [`infra.md`](./infra.md) | `docker-compose.yml` com `mysql` + `backend` |
+
+## Como as áreas se falam
+
+**A definir.** O protocolo entre firmware e backend (MQTT é citado no [glossário](../../GLOSSARY.md)
+como técnica possível, mas não foi decidido) e entre frontend e backend ainda não existem.
+Quando forem decididos, registre em ADR e descreva aqui em poucas linhas.
+
+## Monorepo
+
+O repositório é um monorepo. As pastas `App/`, `Codigo/`, `Banco de Dados/`, `Documentacao/`,
+`Manual/` e `Apresentacao/` vêm do template do curso (IoT II, PUC Minas); `backend/` foi criada
+pelo projeto. Onde o firmware e o frontend vão viver **ainda não foi decidido**.
+
+## Regra de manutenção
+
+- Cada área tem **um** doc; não duplique o conteúdo de um doc em outro, aponte com link.
+- Decisão técnica → ADR em [`../adr/`](../adr) (via [`/grill-with-docs`](../workflow/grill-with-docs.md)).
+  O doc da área só descreve o resultado e linka o ADR.

@@ -1,6 +1,6 @@
 # Glossário
 
-Termos de domínio usados no resto da documentação técnica. Ordenados por categoria.
+Termos de domínio do projeto Display de Ferrofluido. Este é o glossário que o `/grill-with-docs` lê e atualiza durante as sessões — veja [`docs/workflow/grill-with-docs.md`](./docs/workflow/grill-with-docs.md).
 
 ## Protocolos e técnicas
 
@@ -23,9 +23,9 @@ Termos de domínio usados no resto da documentação técnica. Ordenados por cat
 | **Array de transistores Darlington** | Chip com múltiplas "chaves" eletrônicas internas que amplificam um sinal lógico fraco para a corrente necessária de uma carga (ex.: eletroímã). |
 | **Catch diode (diodo de proteção / flyback)** | Absorve o pico de tensão gerado ao cortar abruptamente a corrente de um eletroímã, protegendo o transistor de controle. |
 | **Coil driving circuitry** | Termo genérico para o conjunto de eletrônica que fornece corrente controlada aos eletroímãs (um ou vários chips). |
-| **PCA9685** | Chip gerador de PWM via I2C, 16 canais, saída totem-pole. Gera PWM real em hardware. Usado no projeto de referência Fetch V2. Ver [ADR 0001](./decisions/0001-driver-eletroima-i2c-vs-spi.md). |
+| **PCA9685** | Chip gerador de PWM via I2C, 16 canais, saída totem-pole. Gera PWM real em hardware. Usado no projeto de referência Fetch V2. Ver [ADR 0001](./docs/adr/0001-driver-eletroima-i2c-vs-spi.md). |
 | **ULN2803** | Array de transistores Darlington; amplifica o sinal de PWM do PCA9685 para a corrente real do eletroímã. |
-| **DRV8908** | Chip "tudo-em-um" (PWM + potência + diagnóstico) via SPI em cadeia; grau automotivo (-Q1), difícil de comprar avulso. **Descartado** — ver [ADR 0001](./decisions/0001-driver-eletroima-i2c-vs-spi.md). |
+| **DRV8908** | Chip "tudo-em-um" (PWM + potência + diagnóstico) via SPI em cadeia; grau automotivo (-Q1), difícil de comprar avulso. **Descartado** — ver [ADR 0001](./docs/adr/0001-driver-eletroima-i2c-vs-spi.md). |
 | **TPIC6B595** | Shift register de potência com diodo de proteção embutido; não gera PWM sozinho, precisa de BCM via firmware. |
 | **INA219 / INA226** | Sensores de corrente (I2C), usados para detectar eletroímã queimado ou curto-circuito. |
 | **DS18B20 / NTC** | Sensores de temperatura, usados para permitir desligamento de segurança por software. |
@@ -36,7 +36,7 @@ Termos de domínio usados no resto da documentação técnica. Ordenados por cat
 |---|---|
 | **Ferrofluido** | Fluido que reage a campo magnético formando picos visuais — a "tinta" física do display. |
 | **Matriz de eletroímãs** | Grade de eletroímãs atrás de um tanque de vidro, formando os "pixels" do display; cada um precisa de controle individual e contínuo de intensidade. |
-| **Gate (Fase de Validação)** | Ponto de decisão formal na timeline onde um resultado medido é comparado contra um critério pré-definido antes de travar design downstream (ex.: [gate RPi5 vs. Teensy](./decisions/0002-plataforma-rpi5-vs-teensy.md)). |
+| **Gate (Fase de Validação)** | Ponto de decisão formal na timeline onde um resultado medido é comparado contra um critério pré-definido antes de travar design downstream (ex.: [gate RPi5 vs. Teensy](./docs/adr/0002-plataforma-rpi5-vs-teensy.md)). |
 | **POC (Proof of Concept)** | Versão reduzida que valida a arquitetura, sem compromisso de escala/acabamento final. |
 | **Monorepo** | Estrutura de repositório único com pastas separadas para firmware, frontend, infraestrutura/AWS, hardware/PCB e documentação. |
 | **Fetch (Applied Procrastination)** | Projeto de referência principal. Teve V1 (falho) e V2 (funcional); orienta várias decisões técnicas deste projeto. |
@@ -46,6 +46,6 @@ Termos de domínio usados no resto da documentação técnica. Ordenados por cat
 
 | Termo | Definição |
 |---|---|
-| **ADR (Architecture Decision Record)** | Formato usado em [`decisions/`](./decisions) para registrar decisões técnicas: `Status` / `Contexto` / `Alternativas` / `Decisão` / `Consequências`. Uma decisão que muda gera atualização (ou, se for uma decisão realmente nova, um ADR numerado seguinte) — não se edita silenciosamente o histórico do debate. |
-| **Fix Version (Jira)** | Campo nativo do Jira usado para representar a **Semana** da timeline (13 versões, "Semana 01"–"Semana 13"), pois o board Kanban do projeto não suporta Sprints. Ver [`project/jira.md`](./project/jira.md). |
-| **Issue Link "Blocks" (Jira)** | Tipo de link usado para representar as **Dependências** da timeline como relação nativa e consultável entre issues. Ver [`project/jira.md`](./project/jira.md). |
+| **ADR (Architecture Decision Record)** | Formato usado em [`docs/adr/`](./docs/adr) para registrar decisões técnicas: `Status` / `Contexto` / `Alternativas` / `Decisão` / `Consequências`. Uma decisão que muda gera atualização (ou, se for uma decisão realmente nova, um ADR numerado seguinte) — não se edita silenciosamente o histórico do debate. |
+| **Fix Version (Jira)** | Campo nativo do Jira usado para representar a **Semana** da timeline (13 versões, "Semana 01"–"Semana 13"), pois o board Kanban do projeto não suporta Sprints. Ver [`project/jira.md`](./docs/project/jira.md). |
+| **Issue Link "Blocks" (Jira)** | Tipo de link usado para representar as **Dependências** da timeline como relação nativa e consultável entre issues. Ver [`project/jira.md`](./docs/project/jira.md). |

@@ -9,8 +9,8 @@ O board Jira (`KAN`) espelha esta timeline 1:1 — ver [`jira.md`](./jira.md) pa
 | Fase | Semanas | Foco |
 |---|---|---|
 | **0 — Kickoff & Setup** | 1 | Setup do repositório (monorepo + Claude Code) e pesquisa inicial de fornecedores. |
-| **1 — Decisão de Driver** | 1-2 | Decidir entre a rota SPI (TPIC6B595) e a rota I2C (PCA9685+ULN2803) para os drivers dos eletroímãs. **Em aberto** — ver [ADR 0001](../decisions/0001-driver-eletroima-i2c-vs-spi.md). |
-| **2 — Validação (Gate)** | 2-4 | Provar que o RPi5 sustenta a geração de intensidade da rota escolhida antes de comprometer PCB/firmware. Ver [ADR 0002](../decisions/0002-plataforma-rpi5-vs-teensy.md). |
+| **1 — Decisão de Driver** | 1-2 | Decidir entre a rota SPI (TPIC6B595) e a rota I2C (PCA9685+ULN2803) para os drivers dos eletroímãs. **Em aberto** — ver [ADR 0001](../adr/0001-driver-eletroima-i2c-vs-spi.md). |
+| **2 — Validação (Gate)** | 2-4 | Provar que o RPi5 sustenta a geração de intensidade da rota escolhida antes de comprometer PCB/firmware. Ver [ADR 0002](../adr/0002-plataforma-rpi5-vs-teensy.md). |
 | **3 — Arquitetura** | 4-5 | Fechar decisões de design (matriz, fonte, tanque, arquitetura de firmware) e disparar as compras principais. |
 | **4 — Design de PCB** | 5-7 | Esquemático, layout e envio para fabricação da PCB, com o driver escolhido. |
 | **5 — Firmware Core** | 6-9 | Implementação do firmware, em paralelo à fabricação da PCB. |
@@ -30,8 +30,8 @@ Categorias de tarefa: Setup, Decisão, Pesquisa, Compra, Hardware, Firmware, Clo
 
 ## Decisões e gates explícitos na timeline
 
-- **Driver dos eletroímãs** (Fase 1, tarefa `driver_decisao`) — [ADR 0001](../decisions/0001-driver-eletroima-i2c-vs-spi.md). Em aberto.
-- **Plataforma de controle** (Fase 2, tarefa `gate_rpi_teensy`) — [ADR 0002](../decisions/0002-plataforma-rpi5-vs-teensy.md). Gate pendente, depende do ADR 0001.
+- **Driver dos eletroímãs** (Fase 1, tarefa `driver_decisao`) — [ADR 0001](../adr/0001-driver-eletroima-i2c-vs-spi.md). Em aberto.
+- **Plataforma de controle** (Fase 2, tarefa `gate_rpi_teensy`) — [ADR 0002](../adr/0002-plataforma-rpi5-vs-teensy.md). Gate pendente, depende do ADR 0001.
 - **Contagem/proporção da matriz** (Fase 3, `matriz_contagem`) — faixa de trabalho definida (90-120 eletroímãs, ex. 9×10 ou 10×12); número exato fecha só após protótipo e orçamento real.
 - **Topologia da fonte** (Fase 3, `fonte_topologia`) — fonte central de alta corrente vs. múltiplas fontes por bloco; decidido depois de fechar a contagem da matriz.
 - **Tipo de tanque** (Fase 3, `tanque_tipo`) — vidro pré-cortado é a preferência declarada (acrílico manchou em testes de referência; corte manual de vidro é mais arriscado), mas a decisão formal ainda é uma tarefa distinta.
