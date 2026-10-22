@@ -1,7 +1,16 @@
 # Frontend
 
-**Estado:** stack decidida no [ADR 0003](../adr/0003-stack-frontend.md); ainda sem código.
-Vive em `App/frontend/` (a pasta `App/` também guarda `App/backend/`).
+**Estado:** implementado em `App/frontend/` (a pasta `App/` também guarda `App/backend/`), com envio
+mockado. Stack decidida no [ADR 0003](../adr/0003-stack-frontend.md).
+
+```bash
+cd App/frontend
+pnpm install
+pnpm dev      # servidor local
+pnpm test     # Vitest
+pnpm lint     # Biome
+pnpm build
+```
 
 ## O que o frontend faz
 

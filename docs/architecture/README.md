@@ -11,7 +11,7 @@ Este arquivo é só o mapa. O detalhe de cada área vive no seu próprio documen
 |---|---|---|
 | Firmware (C/C++) | [`firmware.md`](./firmware.md) | Plataforma e driver em aberto ([ADR 0001](../adr/0001-driver-eletroima-i2c-vs-spi.md), [ADR 0002](../adr/0002-plataforma-rpi5-vs-teensy.md)) |
 | Backend (Go) | [`backend.md`](./backend.md) | Placeholder com `/health` |
-| Frontend | [`frontend.md`](./frontend.md) | Stack decidida ([ADR 0003](../adr/0003-stack-frontend.md)); sem código ainda |
+| Frontend | [`frontend.md`](./frontend.md) | Tela de controle implementada com envio mockado ([ADR 0003](../adr/0003-stack-frontend.md)) |
 | Banco de dados (MySQL) | [`database.md`](./database.md) | Serviço no compose, sem schema |
 | Infra (Docker) | [`infra.md`](./infra.md) | `docker-compose.yml` com `mysql` + `backend` |
 
