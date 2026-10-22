@@ -73,3 +73,6 @@ go.work.sum
 *~
 .DS_Store
 Thumbs.db
+
+# scratch do executing-plans
+.superpowers/
