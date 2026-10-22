@@ -48,3 +48,54 @@ body {
 		backdrop-filter: url(#liquid-glass) blur(18px) saturate(1.4);
 	}
 }
+
+/* Ferrofluido: a tinta dos pixels ligados é fundida pelo filtro SVG (FerrofluidFilter). */
+.ferrofluid {
+	filter: url(#ferrofluid-goo);
+}
+
+.ink-blob {
+	transform: scale(0);
+	transition: transform 0.22s ease-in;
+	border-radius: 50%;
+	background: radial-gradient(circle at 50% 55%, #1c1c1e, #000 78%);
+}
+
+.ink-slot[data-on="true"] .ink-blob {
+	/* Maior que a célula, para os vizinhos se encostarem e o filtro fundi-los. */
+	transform: scale(1.22);
+	transition: transform 0.55s cubic-bezier(0.3, 1.75, 0.5, 1);
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.ink-slot[data-on="true"] .ink-blob {
+		transition-duration: 0.01s;
+	}
+}
+
+/*
+ * A oscilação das formas só roda com o mouse sobre a grade: cada frame dela refaz o filtro SVG inteiro,
+ * e em repouso isso gastaria CPU/GPU à toa (medido: ~15 fps com ela contínua, ~54-59 sem).
+ */
+.ferrofluid-board[data-hover="true"] .ink-slot[data-on="true"] .ink-blob {
+	animation: ink-morph var(--ink-duration) ease-in-out var(--ink-delay) infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.ferrofluid-board[data-hover="true"] .ink-slot[data-on="true"] .ink-blob {
+		animation: none;
+	}
+}
+
+@keyframes ink-morph {
+	0%,
+	100% {
+		border-radius: 42% 58% 55% 45% / 48% 44% 56% 52%;
+	}
+	33% {
+		border-radius: 58% 42% 44% 56% / 55% 52% 48% 45%;
+	}
+	66% {
+		border-radius: 47% 53% 60% 40% / 42% 58% 42% 58%;
+	}
+}

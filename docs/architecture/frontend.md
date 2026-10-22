@@ -25,13 +25,19 @@ mas a estrutura não impede novas telas.
 |---|---|
 | Framework / build | React 19 + TypeScript + Vite (SPA, sem SSR) |
 | Estilo / animação | Tailwind CSS v4 + Motion; estética liquid glass em preto, cimento e branco |
-| Grid | DOM (um `<button>` por pixel), pointer events, arrastar para pintar |
+| Grid | DOM (um `<button>` por pixel), pointer events, arrastar para pintar; teclado com setas (roving tabindex) |
+| Ferrofluido | Camada de tinta sobre os botões, fundida por filtro SVG (blur + limiar no alfa) e iluminada por `fePointLight` que segue o ponteiro, relativa à grade |
 | Estado | `useReducer` local; sem store global nem roteador até a terceira visão |
 | Testes | Vitest + Testing Library |
 | Ferramentas | pnpm, Biome |
 
 ## Decisões de comportamento
 
+- **Efeito de ferrofluido:** pixel ligado é uma gota preta que sobe com overshoot; vizinhos ligados tremem em onda
+  ao ligar/desligar; vizinhos se fundem numa mancha contínua. O brilho concentra sob o ponteiro e some
+  longe dele. A oscilação das formas só roda com o mouse sobre a grade, porque cada frame refaz o
+  filtro inteiro (medido: ~15 fps contínua vs ~54-59 em repouso, em Chrome sem GPU).
+  Respeita `prefers-reduced-motion`.
 - **Quadro:** `boolean[][]` (linhas por colunas). Intensidade contínua é assunto do backend e do firmware.
 - **Dimensão:** padrão `cols=16`, `rows=9`, editável em Configurações, salvo em `localStorage`, limites
   de UI de 1 a 32 por eixo. Os valores são **placeholders de desenvolvimento**, não restrição do hardware.
