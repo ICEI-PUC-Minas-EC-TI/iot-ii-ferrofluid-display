@@ -38,7 +38,7 @@ func run(logger *slog.Logger) error {
 	if err != nil {
 		return err
 	}
-	if err := database.Migrate(db, &auth.User{}); err != nil {
+	if err := database.Migrate(db, &auth.User{}, &frames.HistoryEntry{}); err != nil {
 		return err
 	}
 	sqlDB, err := db.DB()
@@ -49,7 +49,7 @@ func run(logger *slog.Logger) error {
 
 	dims := display.Dimensions{Rows: cfg.Display.Rows, Columns: cfg.Display.Columns}
 	// Sink falso até o protocolo do firmware ser decidido (ADR 0002).
-	framesSvc := frames.NewService(display.NewLogSink(logger), dims)
+	framesSvc := frames.NewService(display.NewLogSink(logger), dims, frames.NewGormHistoryRepository(db), logger)
 
 	tokens := auth.NewTokens([]byte(cfg.JWTSecret))
 	authSvc := auth.NewService(auth.NewGormRepository(db), tokens, time.Now)
