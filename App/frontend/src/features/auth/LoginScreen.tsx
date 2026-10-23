@@ -4,9 +4,12 @@ import { AutoHeight } from "../../components/AutoHeight";
 import { GlassSurface } from "../../components/GlassSurface";
 import { LoginForm } from "./LoginForm";
 import { SignupForm } from "./SignupForm";
+import type { Session } from "./session";
 
 type LoginScreenProps = {
-	onAuthenticated: (identifier: string, keepLoggedIn: boolean) => void;
+	onAuthenticated: (session: Session, keepLoggedIn: boolean) => void;
+	/** Aviso mostrado no login, por exemplo quando a sessão expirou. */
+	notice?: string;
 };
 
 type Mode = "login" | "signup";
@@ -17,7 +20,7 @@ const EXIT = {
 	transition: { duration: 0.7, ease: [0.5, 0, 0.75, 0] as const },
 };
 
-export function LoginScreen({ onAuthenticated }: LoginScreenProps) {
+export function LoginScreen({ onAuthenticated, notice }: LoginScreenProps) {
 	const [mode, setMode] = useState<Mode>("login");
 	const [createdUser, setCreatedUser] = useState<string>();
 
@@ -54,7 +57,7 @@ export function LoginScreen({ onAuthenticated }: LoginScreenProps) {
 										notice={
 											createdUser
 												? "Conta criada. Entre para continuar."
-												: undefined
+												: notice
 										}
 										onAuthenticated={onAuthenticated}
 										onSwitchToSignup={() => {

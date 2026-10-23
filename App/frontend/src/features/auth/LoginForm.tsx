@@ -1,19 +1,22 @@
 import { motion } from "motion/react";
 import { type FormEvent, useState } from "react";
 import { Checkbox } from "../../components/Checkbox";
+import { ErrorModal } from "../../components/ErrorModal";
 import { TextField } from "../../components/TextField";
 import { login } from "../../services/auth";
+import { errorMessage } from "../../services/errorMessages";
 import { LINK_BUTTON, SUBMIT_BUTTON } from "./authStyles";
+import type { Session } from "./session";
 import { type FieldErrors, validateLogin } from "./validation";
 
 type LoginFormProps = {
 	initialIdentifier?: string;
 	notice?: string;
-	onAuthenticated: (identifier: string, keepLoggedIn: boolean) => void;
+	onAuthenticated: (session: Session, keepLoggedIn: boolean) => void;
 	onSwitchToSignup: () => void;
 };
 
-type Status = "idle" | "submitting" | "error";
+type Status = "idle" | "submitting";
 
 export function LoginForm({
 	initialIdentifier = "",
@@ -28,6 +31,7 @@ export function LoginForm({
 	);
 	const [keepLoggedIn, setKeepLoggedIn] = useState(false);
 	const [status, setStatus] = useState<Status>("idle");
+	const [error, setError] = useState<string | null>(null);
 
 	async function handleSubmit(event: FormEvent) {
 		event.preventDefault();
@@ -37,10 +41,11 @@ export function LoginForm({
 		if (Object.keys(found).length > 0) return;
 		setStatus("submitting");
 		try {
-			await login(identifier.trim(), password);
-			onAuthenticated(identifier.trim(), keepLoggedIn);
-		} catch {
-			setStatus("error");
+			const session = await login(identifier.trim(), password, keepLoggedIn);
+			onAuthenticated(session, keepLoggedIn);
+		} catch (e) {
+			setError(errorMessage(e));
+			setStatus("idle");
 		}
 	}
 
@@ -75,11 +80,6 @@ export function LoginForm({
 				checked={keepLoggedIn}
 				onChange={(event) => setKeepLoggedIn(event.target.checked)}
 			/>
-			{status === "error" && (
-				<p role="alert" className="text-xs text-red-700">
-					Não foi possível entrar. Tente novamente.
-				</p>
-			)}
 			<motion.button
 				type="submit"
 				whileTap={{ scale: 0.98 }}
@@ -99,6 +99,7 @@ export function LoginForm({
 					Cadastre-se
 				</button>
 			</p>
+			<ErrorModal message={error} onClose={() => setError(null)} />
 		</form>
 	);
 }

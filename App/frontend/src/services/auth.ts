@@ -1,13 +1,21 @@
+import type { Session } from "../features/auth/session";
+import { apiFetch } from "./api";
+
 export type SignupData = { email: string; username: string; password: string };
 
-export type Login = (identifier: string, password: string) => Promise<void>;
+export type Login = (
+	identifier: string,
+	password: string,
+	remember: boolean,
+) => Promise<Session>;
 export type Signup = (data: SignupData) => Promise<void>;
 
-export const AUTH_DELAY_MS = 500;
+export const login: Login = (identifier, password, remember) =>
+	apiFetch<Session>("/auth/login", {
+		method: "POST",
+		body: { identifier, password, remember },
+	});
 
-// Mocks: ainda não há backend; a única validação é feita pelos formulários (campos preenchidos).
-export const login: Login = () =>
-	new Promise((resolve) => setTimeout(resolve, AUTH_DELAY_MS));
-
-export const signup: Signup = () =>
-	new Promise((resolve) => setTimeout(resolve, AUTH_DELAY_MS));
+export const signup: Signup = async (data) => {
+	await apiFetch("/auth/signup", { method: "POST", body: data });
+};

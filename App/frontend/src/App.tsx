@@ -1,26 +1,42 @@
 import { AnimatePresence, MotionConfig } from "motion/react";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { GlassFilter } from "./components/GlassFilter";
 import { DisplayScreen } from "./DisplayScreen";
 import { LoginScreen } from "./features/auth/LoginScreen";
 import {
 	clearSession,
 	loadSession,
+	type Session,
 	saveSession,
 } from "./features/auth/session";
+import { setUnauthorizedHandler } from "./services/api";
 
 export default function App() {
 	const [authenticated, setAuthenticated] = useState(
 		() => loadSession() !== null,
 	);
 
-	function handleAuthenticated(identifier: string, keepLoggedIn: boolean) {
-		if (keepLoggedIn) saveSession({ identifier });
+	const [notice, setNotice] = useState<string>();
+
+	useEffect(
+		() =>
+			setUnauthorizedHandler(() => {
+				clearSession();
+				setNotice("Sessão expirada. Entre novamente.");
+				setAuthenticated(false);
+			}),
+		[],
+	);
+
+	function handleAuthenticated(session: Session, keepLoggedIn: boolean) {
+		saveSession(session, keepLoggedIn);
+		setNotice(undefined);
 		setAuthenticated(true);
 	}
 
 	function handleLogout() {
 		clearSession();
+		setNotice(undefined);
 		setAuthenticated(false);
 	}
 
@@ -31,7 +47,11 @@ export default function App() {
 				{authenticated ? (
 					<DisplayScreen key="display" onLogout={handleLogout} />
 				) : (
-					<LoginScreen key="login" onAuthenticated={handleAuthenticated} />
+					<LoginScreen
+						key="login"
+						notice={notice}
+						onAuthenticated={handleAuthenticated}
+					/>
 				)}
 			</AnimatePresence>
 		</MotionConfig>

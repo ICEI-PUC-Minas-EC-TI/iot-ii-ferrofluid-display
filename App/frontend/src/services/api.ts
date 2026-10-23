@@ -1,3 +1,5 @@
+import { getToken } from "../features/auth/session";
+
 const API_URL: string = import.meta.env.VITE_API_URL ?? "http://localhost:8080";
 
 export class ApiError extends Error {
@@ -15,8 +17,19 @@ export class ApiError extends Error {
 type Options = {
 	method?: "GET" | "POST" | "DELETE";
 	body?: unknown;
-	token?: string;
+	/** Anexa o token da sessão; um 401 numa chamada assim significa sessão expirada. */
+	auth?: boolean;
 };
+
+let onUnauthorized: (() => void) | undefined;
+
+/** Registra quem reage a um 401 de chamada autenticada; devolve a função que desregistra. */
+export function setUnauthorizedHandler(handler: () => void): () => void {
+	onUnauthorized = handler;
+	return () => {
+		if (onUnauthorized === handler) onUnauthorized = undefined;
+	};
+}
 
 function bodyError(data: unknown): { code: string; message: string } | null {
 	const { error } = (data ?? {}) as Record<string, unknown>;
@@ -36,10 +49,11 @@ async function readJson(res: Response): Promise<unknown> {
 
 export async function apiFetch<T = void>(
 	path: string,
-	{ method = "GET", body, token }: Options = {},
+	{ method = "GET", body, auth = false }: Options = {},
 ): Promise<T> {
 	const headers: Record<string, string> = {};
 	if (body !== undefined) headers["Content-Type"] = "application/json";
+	const token = auth ? getToken() : undefined;
 	if (token !== undefined) headers.Authorization = `Bearer ${token}`;
 
 	let res: Response;
@@ -56,6 +70,7 @@ export async function apiFetch<T = void>(
 	if (res.status === 204) return undefined as T;
 	const data = await readJson(res);
 	if (!res.ok) {
+		if (res.status === 401 && auth) onUnauthorized?.();
 		const err = bodyError(data);
 		throw new ApiError(
 			err?.code ?? "unknown_error",

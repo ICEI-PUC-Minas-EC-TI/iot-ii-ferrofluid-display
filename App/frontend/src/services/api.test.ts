@@ -1,4 +1,5 @@
-import { ApiError, apiFetch } from "./api";
+import { saveSession } from "../features/auth/session";
+import { ApiError, apiFetch, setUnauthorizedHandler } from "./api";
 import { errorMessage } from "./errorMessages";
 
 function resposta(status: number, corpo?: unknown): Response {
@@ -9,18 +10,30 @@ function resposta(status: number, corpo?: unknown): Response {
 
 describe("apiFetch", () => {
 	const fetchMock = vi.fn();
-	beforeEach(() => vi.stubGlobal("fetch", fetchMock));
+	beforeEach(() => {
+		sessionStorage.clear();
+		localStorage.clear();
+		vi.stubGlobal("fetch", fetchMock);
+	});
 	afterEach(() => {
 		fetchMock.mockReset();
 		vi.unstubAllGlobals();
 	});
 
-	it("envia JSON e o token Bearer sob /api/v1", async () => {
+	it("envia JSON e o token da sessão como Bearer sob /api/v1", async () => {
+		saveSession(
+			{
+				token: "tok",
+				expiresAt: new Date(Date.now() + 60_000).toISOString(),
+				user: { id: 1, email: "a@b.co", username: "ana" },
+			},
+			false,
+		);
 		fetchMock.mockResolvedValue(resposta(200, { ok: 1 }));
 		const out = await apiFetch("/x", {
 			method: "POST",
 			body: { a: 1 },
-			token: "tok",
+			auth: true,
 		});
 		expect(out).toEqual({ ok: 1 });
 		const [url, init] = fetchMock.mock.calls[0];
@@ -37,6 +50,30 @@ describe("apiFetch", () => {
 		fetchMock.mockResolvedValue(resposta(200, {}));
 		await apiFetch("/x");
 		expect(fetchMock.mock.calls[0][1].headers).toEqual({});
+	});
+
+	it("401 numa chamada autenticada avisa o handler", async () => {
+		const handler = vi.fn();
+		const remove = setUnauthorizedHandler(handler);
+		fetchMock.mockResolvedValue(
+			resposta(401, { error: { code: "unauthorized", message: "x" } }),
+		);
+		await expect(apiFetch("/x", { auth: true })).rejects.toMatchObject({
+			code: "unauthorized",
+		});
+		expect(handler).toHaveBeenCalledOnce();
+		remove();
+	});
+
+	it("401 de uma chamada pública (login) não avisa o handler", async () => {
+		const handler = vi.fn();
+		const remove = setUnauthorizedHandler(handler);
+		fetchMock.mockResolvedValue(
+			resposta(401, { error: { code: "invalid_credentials", message: "x" } }),
+		);
+		await expect(apiFetch("/auth/login")).rejects.toBeInstanceOf(ApiError);
+		expect(handler).not.toHaveBeenCalled();
+		remove();
 	});
 
 	it("204 resolve sem corpo", async () => {

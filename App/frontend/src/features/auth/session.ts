@@ -1,35 +1,61 @@
-// Sem backend não há token: a sessão é só o identificador digitado e vale apenas como flag de
-// "logado", sem valor de segurança. Quando houver backend, este módulo passa a guardar o token.
-export type Session = { identifier: string };
+export type SessionUser = { id: number; email: string; username: string };
+export type Session = { token: string; expiresAt: string; user: SessionUser };
 
 export const SESSION_KEY = "ferrofluid.session";
 
-export function loadSession(): Session | null {
-	try {
-		const raw = localStorage.getItem(SESSION_KEY);
-		if (raw === null) return null;
-		const parsed: unknown = JSON.parse(raw);
-		const { identifier } = (parsed ?? {}) as Record<string, unknown>;
-		return typeof identifier === "string" && identifier !== ""
-			? { identifier }
-			: null;
-	} catch {
-		return null;
-	}
+// Com "Manter conectado" a sessão vai para o localStorage; sem ele, para o sessionStorage e
+// morre com a aba. O token expira no servidor; aqui só descartamos o que já venceu.
+const STORES = () => [localStorage, sessionStorage];
+
+function isSession(value: unknown): value is Session {
+	const { token, expiresAt, user } = (value ?? {}) as Record<string, unknown>;
+	const { username } = (user ?? {}) as Record<string, unknown>;
+	return (
+		typeof token === "string" &&
+		token !== "" &&
+		typeof expiresAt === "string" &&
+		typeof username === "string"
+	);
 }
 
-export function saveSession(session: Session): void {
+export function loadSession(now: number = Date.now()): Session | null {
+	for (const store of STORES()) {
+		try {
+			const raw = store.getItem(SESSION_KEY);
+			if (raw === null) continue;
+			const parsed: unknown = JSON.parse(raw);
+			if (isSession(parsed) && Date.parse(parsed.expiresAt) > now)
+				return parsed;
+			store.removeItem(SESSION_KEY);
+		} catch {
+			// storage indisponível ou valor corrompido: conta como sem sessão
+		}
+	}
+	return null;
+}
+
+export function saveSession(session: Session, keepLoggedIn: boolean): void {
+	clearSession();
 	try {
-		localStorage.setItem(SESSION_KEY, JSON.stringify(session));
+		(keepLoggedIn ? localStorage : sessionStorage).setItem(
+			SESSION_KEY,
+			JSON.stringify(session),
+		);
 	} catch {
 		// storage indisponível: a sessão vale só até recarregar
 	}
 }
 
 export function clearSession(): void {
-	try {
-		localStorage.removeItem(SESSION_KEY);
-	} catch {
-		// nada a limpar
+	for (const store of STORES()) {
+		try {
+			store.removeItem(SESSION_KEY);
+		} catch {
+			// nada a limpar
+		}
 	}
+}
+
+export function getToken(): string | undefined {
+	return loadSession()?.token;
 }
