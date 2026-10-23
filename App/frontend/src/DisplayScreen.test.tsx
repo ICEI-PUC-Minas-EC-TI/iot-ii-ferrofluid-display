@@ -1,6 +1,7 @@
 import { fireEvent, render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { DisplayScreen } from "./DisplayScreen";
+import { installFakeApi } from "./test/fakeApi";
 
 const pixels = () => screen.getAllByRole("button", { name: /^Pixel linha/ });
 const abrir = (nome: string) =>
@@ -11,7 +12,19 @@ async function definir(rotulo: string, valor: string) {
 	await userEvent.type(campo, valor);
 }
 
-beforeEach(() => localStorage.clear());
+async function sobrescrever() {
+	await abrir("Configurações");
+	await userEvent.click(
+		screen.getByLabelText("Sobrescrever tamanho do display"),
+	);
+	await userEvent.click(screen.getByRole("button", { name: "Sobrescrever" }));
+}
+
+beforeEach(() => {
+	localStorage.clear();
+	installFakeApi();
+});
+afterEach(() => vi.unstubAllGlobals());
 
 describe("DisplayScreen", () => {
 	it("inicia na aba Controle com 144 pixels (9×16)", () => {
@@ -21,7 +34,7 @@ describe("DisplayScreen", () => {
 
 	it("mudar Colunas para 10 resulta em 90 pixels", async () => {
 		render(<DisplayScreen onLogout={() => {}} />);
-		await abrir("Configurações");
+		await sobrescrever();
 		await definir("Colunas", "10");
 		await abrir("Controle");
 		expect(pixels()).toHaveLength(90);
@@ -40,7 +53,7 @@ describe("DisplayScreen", () => {
 		render(<DisplayScreen onLogout={() => {}} />);
 		fireEvent.pointerDown(pixels()[0]);
 		fireEvent.pointerUp(window);
-		await abrir("Configurações");
+		await sobrescrever();
 		await definir("Linhas", "20");
 		await abrir("Controle");
 		expect(pixels()[0]).toHaveAttribute("aria-pressed", "true");
@@ -51,7 +64,7 @@ describe("DisplayScreen", () => {
 		render(<DisplayScreen onLogout={() => {}} />);
 		fireEvent.pointerDown(pixels()[10]);
 		fireEvent.pointerUp(window);
-		await abrir("Configurações");
+		await sobrescrever();
 		await definir("Colunas", "20");
 		await abrir("Controle");
 		expect(pixels()).toHaveLength(9 * 20);
@@ -60,7 +73,7 @@ describe("DisplayScreen", () => {
 
 	it("restaura as dimensões salvas ao recarregar", async () => {
 		const primeira = render(<DisplayScreen onLogout={() => {}} />);
-		await abrir("Configurações");
+		await sobrescrever();
 		await definir("Colunas", "10");
 		await userEvent.keyboard("{Enter}");
 		primeira.unmount();
@@ -68,8 +81,70 @@ describe("DisplayScreen", () => {
 		expect(pixels()).toHaveLength(90);
 	});
 
+	it("busca o tamanho no backend e monta a grade com ele", async () => {
+		installFakeApi({ display: { rows: 4, columns: 6 } });
+		render(<DisplayScreen onLogout={() => {}} />);
+		await vi.waitFor(() => expect(pixels()).toHaveLength(24));
+	});
+
+	it("desmarcar a sobrescrita refaz o GET e volta ao tamanho do backend", async () => {
+		render(<DisplayScreen onLogout={() => {}} />);
+		await sobrescrever();
+		await definir("Colunas", "10");
+		await userEvent.keyboard("{Enter}");
+		await userEvent.click(
+			screen.getByLabelText("Sobrescrever tamanho do display"),
+		);
+		await vi.waitFor(() =>
+			expect(screen.getByLabelText("Colunas")).toHaveValue(16),
+		);
+		await abrir("Controle");
+		expect(pixels()).toHaveLength(144);
+	});
+
+	it("com sobrescrita ligada, o tamanho do backend não é aplicado ao entrar", async () => {
+		localStorage.setItem(
+			"ferrofluid.settings",
+			'{"rows":3,"cols":3,"override":true}',
+		);
+		render(<DisplayScreen onLogout={() => {}} />);
+		await new Promise((r) => setTimeout(r, 50));
+		expect(pixels()).toHaveLength(9);
+	});
+
+	it("falha ao buscar o tamanho abre o modal de erro e mantém a grade", async () => {
+		vi.stubGlobal("fetch", vi.fn().mockRejectedValue(new TypeError("offline")));
+		render(<DisplayScreen onLogout={() => {}} />);
+		expect(await screen.findByRole("alertdialog")).toHaveTextContent(
+			"Não foi possível falar com o servidor.",
+		);
+		expect(pixels()).toHaveLength(144);
+	});
+
+	it("enviar um quadro de tamanho sobrescrito mostra o 422 no modal", async () => {
+		render(<DisplayScreen onLogout={() => {}} />);
+		await sobrescrever();
+		await definir("Colunas", "10");
+		await userEvent.keyboard("{Enter}");
+		await abrir("Controle");
+		await userEvent.click(screen.getByRole("button", { name: "Enviar" }));
+		expect(await screen.findByRole("alertdialog")).toHaveTextContent(
+			"O tamanho do quadro é diferente do tamanho do display físico.",
+		);
+	});
+
 	it("enviar mostra Enviando… e a troca de aba não perde o status", async () => {
-		vi.useFakeTimers({ shouldAdvanceTime: true });
+		const { fetchMock } = installFakeApi();
+		const resposta = fetchMock.getMockImplementation();
+		let liberar: () => void = () => {};
+		fetchMock.mockImplementation(async (url, init) => {
+			if (url.endsWith("/frames")) {
+				await new Promise<void>((resolve) => {
+					liberar = resolve;
+				});
+			}
+			return resposta?.(url, init) as Promise<Response>;
+		});
 		render(<DisplayScreen onLogout={() => {}} />);
 		fireEvent.click(screen.getByRole("button", { name: "Enviar" }));
 		expect(
@@ -81,6 +156,9 @@ describe("DisplayScreen", () => {
 			"aria-disabled",
 			"true",
 		);
-		vi.useRealTimers();
+		liberar();
+		expect(
+			await screen.findByRole("button", { name: "Enviado" }),
+		).toBeInTheDocument();
 	});
 });

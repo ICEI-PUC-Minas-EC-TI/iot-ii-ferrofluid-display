@@ -1,5 +1,6 @@
 import { motion } from "motion/react";
-import { useReducer, useState } from "react";
+import { useEffect, useReducer, useRef, useState } from "react";
+import { ErrorModal } from "./components/ErrorModal";
 import { GlassSurface } from "./components/GlassSurface";
 import { TabBar } from "./components/TabBar";
 import { DisplayControl } from "./features/display-control/DisplayControl";
@@ -12,6 +13,8 @@ import {
 	type Settings,
 	saveSettings,
 } from "./features/settings/settings";
+import { getDisplay } from "./services/display";
+import { errorMessage } from "./services/errorMessages";
 
 const TABS = [
 	{ id: "controle", label: "Controle" },
@@ -36,12 +39,46 @@ export function DisplayScreen({ onLogout }: DisplayScreenProps) {
 	const [frame, dispatch] = useReducer(frameReducer, settings, (s) =>
 		createFrame(s.rows, s.cols),
 	);
-	const { status, send } = useSendFrame();
+	const { status, send, error: sendError, dismissError } = useSendFrame();
+	const [displayError, setDisplayError] = useState<string | null>(null);
+	const settingsRef = useRef(settings);
+	settingsRef.current = settings;
 
 	function handleSettings(next: Settings) {
 		saveSettings(next);
 		setSettings(next);
 		dispatch({ type: "resize", rows: next.rows, cols: next.cols });
+	}
+
+	// Logo depois do login o backend informa o tamanho real; a sobrescrita do usuário tem precedência.
+	// biome-ignore lint/correctness/useExhaustiveDependencies: roda uma vez, na entrada
+	useEffect(() => {
+		let active = true;
+		getDisplay().then(
+			({ rows, columns }) => {
+				const current = settingsRef.current;
+				if (!active || current.override) return;
+				if (current.rows !== rows || current.cols !== columns)
+					handleSettings({ rows, cols: columns, override: false });
+			},
+			(e) => active && setDisplayError(errorMessage(e)),
+		);
+		return () => {
+			active = false;
+		};
+	}, []);
+
+	async function handleOverrideChange(enabled: boolean) {
+		if (enabled) {
+			handleSettings({ ...settings, override: true });
+			return;
+		}
+		try {
+			const { rows, columns } = await getDisplay();
+			handleSettings({ rows, cols: columns, override: false });
+		} catch (e) {
+			setDisplayError(errorMessage(e));
+		}
 	}
 
 	return (
@@ -77,11 +114,19 @@ export function DisplayScreen({ onLogout }: DisplayScreenProps) {
 						<SettingsPanel
 							settings={settings}
 							onChange={handleSettings}
+							onOverrideChange={handleOverrideChange}
 							onLogout={onLogout}
 						/>
 					)}
 				</div>
 			</GlassSurface>
+			<ErrorModal
+				message={displayError ?? sendError}
+				onClose={() => {
+					setDisplayError(null);
+					dismissError();
+				}}
+			/>
 		</main>
 	);
 }

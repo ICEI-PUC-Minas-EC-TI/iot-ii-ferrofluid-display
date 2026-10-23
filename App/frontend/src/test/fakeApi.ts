@@ -13,8 +13,12 @@ const json = (status: number, body?: unknown) =>
 const apiError = (status: number, code: string) =>
 	json(status, { error: { code, message: code } });
 
-/** Backend em memória só com as rotas de auth; o resto responde 404. */
-export function installFakeApi() {
+/** Backend em memória (auth, display e quadros); o resto responde 404. */
+export function installFakeApi(
+	options: { display?: { rows: number; columns: number } } = {},
+) {
+	const display = options.display ?? { rows: 9, columns: 16 };
+	const frames: { rows: number; columns: number; data: number[] }[] = [];
 	const users: FakeUser[] = [
 		{
 			id: 1,
@@ -52,8 +56,16 @@ export function installFakeApi() {
 				user: { id: user.id, email: user.email, username: user.username },
 			});
 		}
+		if (path === "/display" && (init?.method ?? "GET") === "GET")
+			return json(200, display);
+		if (path === "/frames" && init?.method === "POST") {
+			if (body.rows !== display.rows || body.columns !== display.columns)
+				return apiError(422, "dimensions_mismatch");
+			frames.push(body);
+			return json(204);
+		}
 		return apiError(404, "not_found");
 	});
 	vi.stubGlobal("fetch", fetchMock);
-	return { fetchMock, users };
+	return { fetchMock, users, frames, display };
 }

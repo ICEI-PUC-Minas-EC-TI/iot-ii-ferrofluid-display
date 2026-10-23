@@ -1,4 +1,5 @@
 import type { Frame } from "../features/display-control/frame";
+import { apiFetch } from "./api";
 
 export type SendFrame = (
 	frame: Frame,
@@ -6,8 +7,14 @@ export type SendFrame = (
 	cols: number,
 ) => Promise<void>;
 
-export const SEND_DELAY_MS = 600;
+/** Achata o quadro em ordem de linha, com 0/1, como o contrato do ADR 0004. */
+export function flattenFrame(frame: Frame): number[] {
+	return frame.flatMap((row) => row.map((on) => (on ? 1 : 0)));
+}
 
-// Mock: o contrato real com o backend ainda não existe (ADR 0003).
-export const sendFrame: SendFrame = () =>
-	new Promise((resolve) => setTimeout(resolve, SEND_DELAY_MS));
+export const sendFrame: SendFrame = (frame, rows, cols) =>
+	apiFetch("/frames", {
+		method: "POST",
+		auth: true,
+		body: { rows, columns: cols, data: flattenFrame(frame) },
+	});

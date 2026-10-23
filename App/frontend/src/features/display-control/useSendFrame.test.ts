@@ -1,4 +1,5 @@
 import { act, renderHook } from "@testing-library/react";
+import { ApiError } from "../../services/api";
 import { createFrame } from "./frame";
 import { SUCCESS_RESET_MS, useSendFrame } from "./useSendFrame";
 
@@ -42,11 +43,26 @@ describe("useSendFrame", () => {
 			await result.current.send(frame, 2, 2);
 		});
 		expect(result.current.status).toBe("error");
+		expect(result.current.error).toBe("Algo deu errado. Tente novamente.");
 
 		await act(async () => {
 			await result.current.send(frame, 2, 2);
 		});
 		expect(result.current.status).toBe("success");
+		expect(result.current.error).toBeNull();
+	});
+
+	it("traduz o código do ApiError e dismissError limpa a mensagem", async () => {
+		const send = vi
+			.fn()
+			.mockRejectedValue(new ApiError("dimensions_mismatch", 422, "x"));
+		const { result } = renderHook(() => useSendFrame(send));
+		await act(async () => {
+			await result.current.send(frame, 2, 2);
+		});
+		expect(result.current.error).toMatch(/tamanho do quadro/);
+		act(() => result.current.dismissError());
+		expect(result.current.error).toBeNull();
 	});
 
 	it("ignora chamadas enquanto envia", async () => {

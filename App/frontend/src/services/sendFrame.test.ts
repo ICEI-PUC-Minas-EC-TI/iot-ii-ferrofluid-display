@@ -1,22 +1,36 @@
 import { createFrame } from "../features/display-control/frame";
-import { SEND_DELAY_MS, sendFrame } from "./sendFrame";
+import { installFakeApi } from "../test/fakeApi";
+import { flattenFrame, sendFrame } from "./sendFrame";
 
-describe("sendFrame (mock)", () => {
-	beforeEach(() => vi.useFakeTimers());
-	afterEach(() => vi.useRealTimers());
+afterEach(() => vi.unstubAllGlobals());
 
-	it("resolve só depois de SEND_DELAY_MS", async () => {
-		let resolvido = false;
-		sendFrame(createFrame(2, 2), 2, 2).then(() => {
-			resolvido = true;
-		});
-		await vi.advanceTimersByTimeAsync(SEND_DELAY_MS - 1);
-		expect(resolvido).toBe(false);
-		await vi.advanceTimersByTimeAsync(1);
-		expect(resolvido).toBe(true);
+describe("flattenFrame", () => {
+	it("achata em ordem de linha com 0 e 1", () => {
+		expect(
+			flattenFrame([
+				[true, false, false],
+				[false, true, true],
+			]),
+		).toEqual([1, 0, 0, 0, 1, 1]);
+	});
+});
+
+describe("sendFrame", () => {
+	it("posta {rows, columns, data}", async () => {
+		const api = installFakeApi({ display: { rows: 2, columns: 3 } });
+		const frame = createFrame(2, 3);
+		frame[0][1] = true;
+		await sendFrame(frame, 2, 3);
+		expect(api.frames).toEqual([
+			{ rows: 2, columns: 3, data: [0, 1, 0, 0, 0, 0] },
+		]);
 	});
 
-	it("usa 600 ms de atraso", () => {
-		expect(SEND_DELAY_MS).toBe(600);
+	it("dimensão diferente da do display rejeita com dimensions_mismatch", async () => {
+		installFakeApi({ display: { rows: 9, columns: 16 } });
+		await expect(sendFrame(createFrame(2, 2), 2, 2)).rejects.toMatchObject({
+			code: "dimensions_mismatch",
+			status: 422,
+		});
 	});
 });
