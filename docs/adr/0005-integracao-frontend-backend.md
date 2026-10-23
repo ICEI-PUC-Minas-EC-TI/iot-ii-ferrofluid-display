@@ -1,6 +1,6 @@
 # 0005 — Integração frontend–backend
 
-- **Status:** Aceito (a implementar)
+- **Status:** Aceito e implementado
 - **Fase da timeline:** Fase 7 — Cloud & Frontend
 - **Depende de:** [ADR 0003](./0003-stack-frontend.md), [ADR 0004](./0004-backend.md)
 

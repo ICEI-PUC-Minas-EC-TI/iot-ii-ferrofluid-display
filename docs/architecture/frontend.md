@@ -1,7 +1,7 @@
 # Frontend
 
-**Estado:** implementado em `App/frontend/` (a pasta `App/` também guarda `App/backend/`), com envio
-mockado. Stack decidida no [ADR 0003](../adr/0003-stack-frontend.md).
+**Estado:** implementado em `App/frontend/` (a pasta `App/` também guarda `App/backend/`), integrado ao backend (login, cadastro,
+tamanho do display e envio de quadro; histórico e favoritos ainda sem interface). Stack decidida no [ADR 0003](../adr/0003-stack-frontend.md).
 
 ```bash
 cd App/frontend
@@ -27,14 +27,15 @@ por `AutoHeight`) para email, usuário, senha e confirmar senha. Depois de cadas
 com o usuário preenchido.
 
 - **Validação (`validation.ts`):** login só exige os dois campos preenchidos; cadastro exige todos,
-  email com formato válido e confirmação igual à senha.
-- **Serviço:** `src/services/auth.ts` tem `login` e `signup` mockados com atraso, no mesmo molde do
-  `sendFrame`. Sem backend, não há autenticação real.
-- **Manter conectado:** checkbox no login (desmarcada por padrão). Marcada, `session.ts` grava
-  `{ identifier }` em `localStorage` (`ferrofluid.session`) e o app abre direto no display; sem ela,
-  recarregar volta ao login. Sem token, isso é só uma flag sem valor de segurança; com o backend, o
-  módulo passa a guardar o token. O botão **Sair** fica em Configurações, limpa a sessão e volta ao
-  login com um fade simples.
+  email válido, usuário e senha nas regras do backend e confirmação igual à senha.
+- **Serviços:** `src/services/api.ts` (`apiFetch`, `ApiError`) fala com `VITE_API_URL` sob `/api/v1`;
+  `auth.ts` tem `login` e `signup`. Decisões no [ADR 0005](../adr/0005-integracao-frontend-backend.md).
+- **Sessão:** `session.ts` guarda `{token, expiresAt, user}` em `localStorage` com "Manter
+  conectado" e em `sessionStorage` sem ele; sessão vencida é descartada ao abrir. Um 401 numa chamada
+  autenticada limpa a sessão e volta ao login com "Sessão expirada". O botão **Sair** fica em
+  Configurações, limpa a sessão e volta ao login com um fade simples.
+- **Erros:** os do backend e de rede aparecem no `ErrorModal` (vidro, mensagem em vermelho, texto
+  de `services/errorMessages.ts`). A validação local do formulário segue inline.
 - **Transição:** `App` guarda `authenticated` (sem roteador) e usa `AnimatePresence mode="wait"`. O
   pane de login sobe (~0,7 s) até sair da tela e só então o display surge devagar (~1,6 s).
   `opacity` é animada no próprio `GlassSurface`/`TabBar` (`motionProps`), não num ancestral, para não
@@ -60,15 +61,19 @@ com o usuário preenchido.
   filtro inteiro (medido: ~15 fps contínua vs ~54-59 em repouso, em Chrome sem GPU).
   Respeita `prefers-reduced-motion`.
 - **Quadro:** `boolean[][]` (linhas por colunas). Intensidade contínua é assunto do backend e do firmware.
-- **Dimensão:** padrão `cols=16`, `rows=9`, editável em Configurações, salvo em `localStorage`, limites
-  de UI de 1 a 32 por eixo. Os valores são **placeholders de desenvolvimento**, não restrição do hardware.
+- **Dimensão:** depois do login o app lê `GET /display` e monta a grade com esse tamanho. Em
+  Configurações, `cols`/`rows` ficam desabilitados; a caixa **Sobrescrever tamanho do display**
+  (com modal de confirmação) os habilita, com limites de UI de 1 a 32. Desmarcar refaz o `GET`. O
+  estado `{rows, cols, override}` fica em `localStorage`; sem sobrescrita, `rows`/`cols` são o último
+  tamanho conhecido do backend (padrão `9×16` antes da primeira resposta). Quadro de tamanho
+  sobrescrito recebe `422` no envio, mostrado no modal de erro.
 - **Redimensionar:** preserva a área comum ao quadro antigo e ao novo; o restante entra desligado.
-- **Envio:** módulo de serviço com `sendFrame(frame, rows, cols): Promise<void>`, hoje um mock com
-  atraso; a UI tem estados de enviando, sucesso e erro.
+- **Envio:** `sendFrame(frame, rows, cols): Promise<void>` faz `POST /frames` com
+  `{rows, columns, data}` (0/1 achatado); a UI tem estados de enviando, sucesso e erro.
 - **Organização:** por funcionalidade (`src/features/display-control/`, `src/features/settings/`).
 
 ## A definir
 
-- Adotar o contrato do [ADR 0004](../adr/0004-backend.md): login, cadastro, `GET /display` e `{rows, columns, data}` no `sendFrame` seguem o [ADR 0005](../adr/0005-integracao-frontend-backend.md); histórico e favoritos ainda não têm interface.
+- Interface para histórico e favoritos (os endpoints já existem, [ADR 0004](../adr/0004-backend.md)).
 - Deploy do frontend (Fase 7; Amplify é a intenção da timeline).
-- Dimensão real da matriz (tarefa `matriz_contagem`) e se o backend passa a informá-la.
+- Dimensão real da matriz (tarefa `matriz_contagem`).

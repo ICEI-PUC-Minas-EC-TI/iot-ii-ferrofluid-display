@@ -39,6 +39,8 @@ quadros, auth, histórico e favoritos).
 - O display fica atrás de `display.Sink`; hoje é um `LogSink` falso. `frames.Service` serializa os
   envios com mutex (o último a chegar vence). `internal/display` guarda `Frame`, `Sink` e a validação.
 - Encerramento limpo em SIGINT/SIGTERM. Testes: `cd App/backend && go test ./...`.
+- **CORS** (`internal/httpapi/cors.go`): libera só a origem de `CORS_ALLOWED_ORIGIN` (obrigatória), com
+  `GET, POST, DELETE, OPTIONS` e os headers `Authorization, Content-Type`; o preflight responde `204`.
 - Configuração por variáveis de ambiente (modelo em [`.env.example`](../../.env.example)).
 - Serviço `backend` do [`docker-compose.yml`](../../docker-compose.yml), porta `8080`.
 
