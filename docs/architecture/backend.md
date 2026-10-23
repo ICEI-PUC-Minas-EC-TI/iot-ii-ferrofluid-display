@@ -1,11 +1,15 @@
 # Backend (Go)
 
-**Estado:** decisões no [ADR 0004](../adr/0004-backend.md); código ainda é o placeholder
-`App/backend/main.go` com `GET /health` (faz `Ping` no MySQL e responde `200 ok` ou `503`).
+**Estado:** fatia 1 do [ADR 0004](../adr/0004-backend.md) pronta (estrutura, Gin, config, `slog`,
+`GET /health`). As demais fatias ainda não existem.
 
 ## O que existe
 
-- Módulo Go em `App/backend/` (`go.mod`), driver `github.com/go-sql-driver/mysql`.
+- Módulo Go `ferrofluid-display/backend` em `App/backend/` (Go 1.25: as dependências transitivas do Gin exigem 1.24+).
+- `cmd/server/main.go` só monta tudo; o resto vive em `internal/`: `config` (ambiente, falha listando
+  todas as variáveis ausentes), `database` (GORM/MySQL) e `httpapi` (roteador Gin, log por request).
+- `GET /health`: `200 {"status":"ok"}` ou `503 {"status":"unavailable"}`; o erro vai só para o log.
+- Encerramento limpo em SIGINT/SIGTERM. Testes: `cd App/backend && go test ./...`.
 - Configuração por variáveis de ambiente (modelo em [`.env.example`](../../.env.example)).
 - Serviço `backend` do [`docker-compose.yml`](../../docker-compose.yml), porta `8080`.
 
