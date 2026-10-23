@@ -24,7 +24,7 @@ mas a estrutura não impede novas telas.
 | Camada | Escolha |
 |---|---|
 | Framework / build | React 19 + TypeScript + Vite (SPA, sem SSR) |
-| Estilo / animação | Tailwind CSS v4 + Motion; estética liquid glass em preto, cimento e branco |
+| Estilo / animação | Tailwind CSS v4 + Motion; estética liquid glass em preto, cimento e branco; `GlassSurface` (vidro com refração de borda em Chromium e fosco nos demais) envolve a aba ativa |
 | Grid | DOM (um `<button>` por pixel), pointer events, arrastar para pintar; teclado com setas (roving tabindex) |
 | Ferrofluido | Camada de tinta sobre os botões, fundida por filtro SVG (blur + limiar no alfa) e iluminada por `fePointLight` que segue o ponteiro, relativa à grade |
 | Estado | `useReducer` local; sem store global nem roteador até a terceira visão |
