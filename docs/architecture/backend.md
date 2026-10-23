@@ -1,7 +1,7 @@
 # Backend (Go)
 
-**Estado:** fatias 1 a 4 do [ADR 0004](../adr/0004-backend.md) prontas (estrutura, `GET /health`, display,
-quadros, auth e histórico). Favoritos ainda não existem.
+**Estado:** as 5 fatias do [ADR 0004](../adr/0004-backend.md) estão prontas (estrutura, `GET /health`, display,
+quadros, auth, histórico e favoritos).
 
 ## O que existe
 
@@ -24,10 +24,18 @@ quadros, auth e histórico). Favoritos ainda não existem.
   gravam; se só a gravação falhar, o envio responde 204 e o erro vai para o log.
   `GET /api/v1/frames/history` → `200 {"items":[{id, rows, columns, data, createdAt}]}`, mais recente
   primeiro; `DELETE /api/v1/frames/history` → `204`, idempotente. Cada usuário vê só o seu.
-- `/display` e `/frames` (inclusive o histórico) exigem `Authorization: Bearer <jwt>` (`401 unauthorized`); `/health` e as rotas
+- **Favoritos** (`internal/favorites`): cópia independente do quadro, com nome de 1 a 50 caracteres e até
+  50 por usuário (o teto é checado numa transação que trava a linha do usuário). `POST /api/v1/favorites`
+  (`{name, rows, columns, data}`, quadro com as dimensões atuais) → `201`; `GET /favorites` →
+  `{"items":[{id, name, rows, columns, data, createdAt}]}`, mais recente primeiro; `DELETE /favorites/:id`
+  → `204`; `POST /favorites/:id/send` → `204`, pelo mesmo caminho de `POST /frames` (entra no histórico).
+  Erros: `422 invalid_name`/`invalid_frame`/`dimensions_mismatch` (também no send de favorito com
+  dimensão antiga, que continua salvo), `409 favorite_limit_reached`, `404 favorite_not_found` (id
+  inexistente, não numérico ou de outro usuário).
+- `/display`, `/frames` (inclusive o histórico) e `/favorites` exigem `Authorization: Bearer <jwt>` (`401 unauthorized`); `/health` e as rotas
   de auth são públicas. Sem limite de tentativas de login por enquanto.
 - `JWT_SECRET` é obrigatório e tem de ter 32+ caracteres (`openssl rand -hex 32`).
-- Testes de repositório com MySQL real: `docker compose exec backend go test -tags integration ./internal/auth/ ./internal/frames/`.
+- Testes de repositório com MySQL real: `docker compose exec backend go test -tags integration ./internal/auth/ ./internal/frames/ ./internal/favorites/` (sem `-race`: a imagem Alpine não tem cgo; o `-race` roda no host).
 - O display fica atrás de `display.Sink`; hoje é um `LogSink` falso. `frames.Service` serializa os
   envios com mutex (o último a chegar vence). `internal/display` guarda `Frame`, `Sink` e a validação.
 - Encerramento limpo em SIGINT/SIGTERM. Testes: `cd App/backend && go test ./...`.

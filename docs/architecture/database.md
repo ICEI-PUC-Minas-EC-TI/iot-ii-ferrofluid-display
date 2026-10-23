@@ -17,6 +17,8 @@ A pasta `Banco de Dados/` do template do curso existe e está vazia — estado e
   username em minúsculas.
 - `frame_history`: `id`, `user_id` (FK para `users`, `ON DELETE CASCADE`, indexado), `rows`, `columns`,
   `data` (JSON com o array achatado), `created_at`. No máximo 10 linhas por usuário.
+- `favorite_frames`: `id`, `user_id` (FK para `users`, `ON DELETE CASCADE`, indexado), `name` (até 50),
+  `rows`, `columns`, `data` (JSON), `created_at`. No máximo 50 linhas por usuário; nomes podem repetir.
 
 ## Modelo decidido
 
