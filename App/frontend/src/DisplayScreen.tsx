@@ -1,12 +1,16 @@
 import { motion } from "motion/react";
 import { useEffect, useReducer, useRef, useState } from "react";
+import { CarouselOverlay } from "./components/CarouselOverlay";
+import { ConfirmModal } from "./components/ConfirmModal";
 import { ErrorModal } from "./components/ErrorModal";
 import { GlassSurface } from "./components/GlassSurface";
 import { TabBar } from "./components/TabBar";
 import { DisplayControl } from "./features/display-control/DisplayControl";
 import { createFrame } from "./features/display-control/frame";
 import { frameReducer } from "./features/display-control/frameReducer";
+import { frameSvgAspectRatio } from "./features/display-control/frameSvg";
 import { useSendFrame } from "./features/display-control/useSendFrame";
+import { useHistory } from "./features/history/useHistory";
 import { SettingsPanel } from "./features/settings/SettingsPanel";
 import {
 	loadSettings,
@@ -15,6 +19,8 @@ import {
 } from "./features/settings/settings";
 import { getDisplay } from "./services/display";
 import { errorMessage } from "./services/errorMessages";
+import type { HistoryEntry } from "./services/frames";
+import { unflattenFrame } from "./services/sendFrame";
 
 const TABS = [
 	{ id: "controle", label: "Controle" },
@@ -43,6 +49,15 @@ export function DisplayScreen({ onLogout }: DisplayScreenProps) {
 	const [displayError, setDisplayError] = useState<string | null>(null);
 	const settingsRef = useRef(settings);
 	settingsRef.current = settings;
+	const [historyOpen, setHistoryOpen] = useState(false);
+	const [pendingEntry, setPendingEntry] = useState<HistoryEntry | null>(null);
+	const history = useHistory(
+		frameSvgAspectRatio(settings.rows, settings.cols),
+		(message) => {
+			setHistoryOpen(false);
+			setDisplayError(message);
+		},
+	);
 
 	function handleSettings(next: Settings) {
 		saveSettings(next);
@@ -79,6 +94,36 @@ export function DisplayScreen({ onLogout }: DisplayScreenProps) {
 		} catch (e) {
 			setDisplayError(errorMessage(e));
 		}
+	}
+
+	function openHistory() {
+		setHistoryOpen(true);
+		void history.load();
+	}
+
+	function applyEntry(entry: HistoryEntry) {
+		dispatch({
+			type: "load",
+			frame: unflattenFrame(entry.data, entry.rows, entry.columns),
+		});
+		setHistoryOpen(false);
+	}
+
+	function pickEntry(index: number) {
+		const entry = history.entries[index];
+		if (!entry) return;
+		// Tamanho diferente do atual: só segue depois do aviso da sobrescrita (ADR 0005).
+		if (entry.rows !== settings.rows || entry.columns !== settings.cols)
+			setPendingEntry(entry);
+		else applyEntry(entry);
+	}
+
+	function confirmPending() {
+		const entry = pendingEntry;
+		if (!entry) return;
+		setPendingEntry(null);
+		handleSettings({ rows: entry.rows, cols: entry.columns, override: true });
+		applyEntry(entry);
 	}
 
 	return (
@@ -120,6 +165,48 @@ export function DisplayScreen({ onLogout }: DisplayScreenProps) {
 					)}
 				</div>
 			</GlassSurface>
+			<motion.button
+				type="button"
+				onClick={openHistory}
+				{...reveal(1.4, 0.6)}
+				className="glass fixed bottom-4 left-4 flex items-center gap-2 rounded-full px-5 py-3 text-sm font-medium text-neutral-800 outline-none transition-colors hover:text-neutral-950 focus-visible:ring-2 focus-visible:ring-black/60 md:top-1/2 md:bottom-auto md:-translate-y-1/2"
+			>
+				<svg
+					aria-hidden="true"
+					viewBox="0 0 24 24"
+					className="size-4"
+					fill="none"
+					stroke="currentColor"
+					strokeWidth="2"
+					strokeLinecap="round"
+					strokeLinejoin="round"
+				>
+					<circle cx="12" cy="12" r="9" />
+					<path d="M12 7v5l3 2" />
+				</svg>
+				Histórico
+			</motion.button>
+			<CarouselOverlay
+				open={historyOpen}
+				loading={history.loading}
+				items={history.items}
+				aspectRatio={frameSvgAspectRatio(settings.rows, settings.cols)}
+				direction="left"
+				label="Histórico de quadros"
+				emptyMessage="Nenhum quadro enviado ainda"
+				onSelect={pickEntry}
+				onClose={() => {
+					if (!pendingEntry) setHistoryOpen(false);
+				}}
+			/>
+			<ConfirmModal
+				open={pendingEntry !== null}
+				title="Quadro de outro tamanho"
+				message={`Este quadro é ${pendingEntry?.rows}×${pendingEntry?.columns}, diferente do tamanho atual (${settings.rows}×${settings.cols}). Carregá-lo sobrescreve o tamanho do display, e quadros de outro tamanho são recusados no envio se não combinarem com o display físico. Deseja continuar?`}
+				confirmLabel="Carregar"
+				onConfirm={confirmPending}
+				onCancel={() => setPendingEntry(null)}
+			/>
 			<ErrorModal
 				message={displayError ?? sendError}
 				onClose={() => {

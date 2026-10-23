@@ -1,5 +1,5 @@
 import { createFrame } from "./frame";
-import { frameToSvg, frameToSvgUrl } from "./frameSvg";
+import { frameSvgAspectRatio, frameToSvg, frameToSvgUrl } from "./frameSvg";
 
 const count = (text: string, pattern: RegExp) =>
 	(text.match(pattern) ?? []).length;
@@ -64,5 +64,15 @@ describe("frameToSvgUrl", () => {
 		const url = frameToSvgUrl(quadro());
 		expect(url.startsWith("data:image/svg+xml;charset=utf-8,")).toBe(true);
 		expect(decodeURIComponent(url.split(",")[1])).toBe(frameToSvg(quadro()));
+	});
+});
+
+describe("frameSvgAspectRatio", () => {
+	it("bate com a proporção natural da imagem gerada", () => {
+		const svg = frameToSvg(createFrame(9, 16));
+		const [w, h] = (/viewBox="0 0 ([\d.]+) ([\d.]+)"/.exec(svg) ?? [])
+			.slice(1)
+			.map(Number);
+		expect(frameSvgAspectRatio(9, 16)).toBeCloseTo(w / h, 2);
 	});
 });

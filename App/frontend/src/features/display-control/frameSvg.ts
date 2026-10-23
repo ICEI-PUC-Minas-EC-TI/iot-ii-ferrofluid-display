@@ -15,6 +15,24 @@ type Options = {
 
 const num = (value: number) => +value.toFixed(2);
 
+/** Medidas da grade na tela: lado da célula e tamanho do tabuleiro, em px. */
+function geometry(rows: number, cols: number) {
+	const gap = pixelGap(cols);
+	const cell = (BOARD_WIDTH - gap * (cols - 1)) / cols;
+	return {
+		gap,
+		cell,
+		boardW: BOARD_WIDTH,
+		boardH: rows * cell + gap * (rows - 1),
+	};
+}
+
+/** Largura ÷ altura natural da imagem de um quadro `rows`×`cols`. */
+export function frameSvgAspectRatio(rows: number, cols: number): number {
+	const { boardW, boardH } = geometry(rows, cols);
+	return (boardW + PAD * 2) / (boardH + PAD * 2);
+}
+
 /**
  * Imagem estática do quadro, com o visual do display: mesmas células, gotas e filtro do ferrofluido
  * (`FerrofluidFilter`), com a luz na posição de repouso. Não tem a oscilação nem a luz que segue o ponteiro.
@@ -22,10 +40,7 @@ const num = (value: number) => +value.toFixed(2);
 export function frameToSvg(frame: Frame, options: Options = {}): string {
 	const rows = frame.length;
 	const cols = frame[0]?.length ?? 0;
-	const gap = pixelGap(cols);
-	const cell = (BOARD_WIDTH - gap * (cols - 1)) / cols;
-	const boardW = BOARD_WIDTH;
-	const boardH = rows * cell + gap * (rows - 1);
+	const { gap, cell, boardW, boardH } = geometry(rows, cols);
 
 	let width = boardW + PAD * 2;
 	let height = boardH + PAD * 2;
