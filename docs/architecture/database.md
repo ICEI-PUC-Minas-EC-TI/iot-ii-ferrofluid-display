@@ -1,6 +1,6 @@
 # Banco de dados (MySQL)
 
-**Estado:** serviço provisionado, sem schema implementado. Modelo decidido no [ADR 0004](../adr/0004-backend.md).
+**Estado:** serviço provisionado, tabela `users` criada pelo backend na subida (`AutoMigrate`). Modelo decidido no [ADR 0004](../adr/0004-backend.md).
 
 ## O que existe
 
@@ -10,6 +10,11 @@
   [`.env.example`](../../.env.example)); o `.env` real não é versionado.
 
 A pasta `Banco de Dados/` do template do curso existe e está vazia — estado esperado.
+
+## Tabelas
+
+- `users`: `id`, `email` (único), `username` (único), `password_hash` (bcrypt), `created_at`. Email e
+  username em minúsculas.
 
 ## Modelo decidido
 
