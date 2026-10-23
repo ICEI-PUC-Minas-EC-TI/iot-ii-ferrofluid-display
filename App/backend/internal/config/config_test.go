@@ -11,14 +11,15 @@ func env(m map[string]string) func(string) string {
 
 func full() map[string]string {
 	return map[string]string{
-		"MYSQL_HOST":     "mysql",
-		"MYSQL_PORT":     "3306",
-		"MYSQL_DATABASE": "db",
-		"MYSQL_USER":     "user",
-		"MYSQL_PASSWORD": "pass",
-		"DISPLAY_ROWS":   "9",
-		"DISPLAY_COLS":   "16",
-		"JWT_SECRET":     "segredo-de-teste-com-32-caracteres!",
+		"MYSQL_HOST":          "mysql",
+		"MYSQL_PORT":          "3306",
+		"MYSQL_DATABASE":      "db",
+		"MYSQL_USER":          "user",
+		"MYSQL_PASSWORD":      "pass",
+		"DISPLAY_ROWS":        "9",
+		"DISPLAY_COLS":        "16",
+		"JWT_SECRET":          "segredo-de-teste-com-32-caracteres!",
+		"CORS_ALLOWED_ORIGIN": "http://localhost:5173",
 	}
 }
 

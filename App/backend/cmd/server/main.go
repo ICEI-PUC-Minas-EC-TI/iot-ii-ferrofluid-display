@@ -67,6 +67,7 @@ func run(logger *slog.Logger) error {
 				frames.NewHandler(framesSvc, logger),
 				favorites.NewHandler(favoritesSvc, logger),
 			},
+			CORSOrigin: cfg.CORSAllowedOrigin,
 		}),
 		ReadHeaderTimeout: 5 * time.Second,
 	}

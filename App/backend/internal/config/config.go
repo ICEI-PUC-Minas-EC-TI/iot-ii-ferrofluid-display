@@ -23,10 +23,11 @@ type Display struct {
 const minJWTSecretLen = 32
 
 type Config struct {
-	Port      string
-	JWTSecret string
-	MySQL     MySQL
-	Display   Display
+	Port              string
+	JWTSecret         string
+	CORSAllowedOrigin string
+	MySQL             MySQL
+	Display           Display
 }
 
 // Load lê a configuração usando getenv (os.Getenv em produção). Se faltar
@@ -55,8 +56,9 @@ func Load(getenv func(string) string) (Config, error) {
 	}
 
 	cfg := Config{
-		Port:      getenv("PORT"),
-		JWTSecret: obrigatoria("JWT_SECRET"),
+		Port:              getenv("PORT"),
+		JWTSecret:         obrigatoria("JWT_SECRET"),
+		CORSAllowedOrigin: obrigatoria("CORS_ALLOWED_ORIGIN"),
 		MySQL: MySQL{
 			Host:     obrigatoria("MYSQL_HOST"),
 			Port:     obrigatoria("MYSQL_PORT"),
