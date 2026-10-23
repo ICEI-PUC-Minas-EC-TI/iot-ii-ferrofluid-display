@@ -95,6 +95,7 @@ export function CarouselOverlay({
 						cardWidth={300}
 						gap={30}
 						focusOnClick={false}
+						className="focus-visible:shadow-none!"
 						fadeColor="#c9c9c6"
 						captions
 						exiting={!open}

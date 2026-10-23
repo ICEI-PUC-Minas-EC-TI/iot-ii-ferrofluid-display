@@ -2,8 +2,8 @@ import { FERROFLUID, pixelGap } from "./ferrofluid";
 import type { Frame } from "./frame";
 import { computeLight } from "./light";
 
-/** Largura da grade do display na tela (painel de `max-w-3xl`); o desfoque do filtro assume esta escala. */
-const BOARD_WIDTH = 640;
+/** Largura da grade do display na tela (painel de `max-w-3xl` menos o preenchimento); o filtro assume esta escala. */
+const BOARD_WIDTH = 680;
 /** Folga do painel de vidro em volta da grade. */
 const PAD = 24;
 const CELL_RADIUS = 6;
