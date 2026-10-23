@@ -1,4 +1,4 @@
-import { motion } from "motion/react";
+import { type HTMLMotionProps, motion } from "motion/react";
 
 type Tab = { id: string; label: string };
 
@@ -6,11 +6,16 @@ type TabBarProps = {
 	tabs: Tab[];
 	value: string;
 	onChange: (id: string) => void;
+	motionProps?: Omit<HTMLMotionProps<"div">, "className" | "children" | "role">;
 };
 
-export function TabBar({ tabs, value, onChange }: TabBarProps) {
+export function TabBar({ tabs, value, onChange, motionProps }: TabBarProps) {
 	return (
-		<div role="tablist" className="glass relative flex gap-1 rounded-full p-1">
+		<motion.div
+			{...motionProps}
+			role="tablist"
+			className="glass relative flex gap-1 rounded-full p-1"
+		>
 			{tabs.map((tab) => {
 				const active = tab.id === value;
 				return (
@@ -35,6 +40,6 @@ export function TabBar({ tabs, value, onChange }: TabBarProps) {
 					</button>
 				);
 			})}
-		</div>
+		</motion.div>
 	);
 }

@@ -1,86 +1,63 @@
-import { fireEvent, render, screen } from "@testing-library/react";
+import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import App from "./App";
 
-const pixels = () => screen.getAllByRole("button", { name: /^Pixel linha/ });
-const abrir = (nome: string) =>
-	userEvent.click(screen.getByRole("tab", { name: nome }));
-async function definir(rotulo: string, valor: string) {
-	const campo = screen.getByLabelText(rotulo);
-	await userEvent.clear(campo);
-	await userEvent.type(campo, valor);
-}
-
 beforeEach(() => localStorage.clear());
 
+const digitar = async (rotulo: string, valor: string) =>
+	userEvent.type(await screen.findByLabelText(rotulo), valor);
+const clicar = (nome: string) =>
+	userEvent.click(screen.getByRole("button", { name: nome }));
+
 describe("App", () => {
-	it("inicia na aba Controle com 144 pixels (9×16)", () => {
+	it("inicia na tela de login", () => {
 		render(<App />);
-		expect(pixels()).toHaveLength(144);
+		expect(screen.getByRole("button", { name: "Entrar" })).toBeInTheDocument();
+		expect(screen.queryByRole("tablist")).not.toBeInTheDocument();
 	});
 
-	it("mudar Colunas para 10 resulta em 90 pixels", async () => {
+	it("não entra com campos vazios e mostra os erros", async () => {
 		render(<App />);
-		await abrir("Configurações");
-		await definir("Colunas", "10");
-		await abrir("Controle");
-		expect(pixels()).toHaveLength(90);
-	});
-
-	it("o quadro sobrevive à troca de aba", async () => {
-		render(<App />);
-		fireEvent.pointerDown(pixels()[0]);
-		fireEvent.pointerUp(window);
-		await abrir("Configurações");
-		await abrir("Controle");
-		expect(pixels()[0]).toHaveAttribute("aria-pressed", "true");
-	});
-
-	it("redimensionar preserva a área comum", async () => {
-		render(<App />);
-		fireEvent.pointerDown(pixels()[0]);
-		fireEvent.pointerUp(window);
-		await abrir("Configurações");
-		await definir("Linhas", "20");
-		await abrir("Controle");
-		expect(pixels()[0]).toHaveAttribute("aria-pressed", "true");
-		expect(pixels()).toHaveLength(20 * 16);
-	});
-
-	it("digitar uma dimensão não corta o desenho no meio da digitação", async () => {
-		render(<App />);
-		fireEvent.pointerDown(pixels()[10]);
-		fireEvent.pointerUp(window);
-		await abrir("Configurações");
-		await definir("Colunas", "20");
-		await abrir("Controle");
-		expect(pixels()).toHaveLength(9 * 20);
-		expect(pixels()[10]).toHaveAttribute("aria-pressed", "true");
-	});
-
-	it("restaura as dimensões salvas ao recarregar", async () => {
-		const primeira = render(<App />);
-		await abrir("Configurações");
-		await definir("Colunas", "10");
-		await userEvent.keyboard("{Enter}");
-		primeira.unmount();
-		render(<App />);
-		expect(pixels()).toHaveLength(90);
-	});
-
-	it("enviar mostra Enviando… e a troca de aba não perde o status", async () => {
-		vi.useFakeTimers({ shouldAdvanceTime: true });
-		render(<App />);
-		fireEvent.click(screen.getByRole("button", { name: "Enviar" }));
+		await clicar("Entrar");
 		expect(
-			await screen.findByRole("button", { name: "Enviando…" }),
-		).toHaveAttribute("aria-disabled", "true");
-		await abrir("Configurações");
-		await abrir("Controle");
-		expect(screen.getByRole("button", { name: "Enviando…" })).toHaveAttribute(
-			"aria-disabled",
-			"true",
-		);
-		vi.useRealTimers();
+			screen.getByText("Informe seu email ou usuário."),
+		).toBeInTheDocument();
+		expect(screen.getByText("Informe a senha.")).toBeInTheDocument();
+		expect(screen.queryByRole("tablist")).not.toBeInTheDocument();
+	});
+
+	it("com os dois campos preenchidos, entra no display", async () => {
+		render(<App />);
+		await digitar("Email ou usuário", "ana");
+		await digitar("Senha", "segredo");
+		await clicar("Entrar");
+		expect(
+			await screen.findByRole("button", { name: "Entrando…" }),
+		).toBeInTheDocument();
+		expect(
+			await screen.findByRole("tablist", {}, { timeout: 5000 }),
+		).toBeInTheDocument();
+		expect(screen.queryByLabelText("Senha")).not.toBeInTheDocument();
+	});
+
+	it("o cadastro troca o conteúdo, valida e volta ao login com o usuário preenchido", async () => {
+		render(<App />);
+		await clicar("Cadastre-se");
+		await digitar("Email", "ana@exemplo");
+		await digitar("Usuário", "ana");
+		await digitar("Senha", "segredo");
+		await digitar("Confirmar senha", "outra");
+		await clicar("Cadastrar");
+		expect(screen.getByText("Informe um email válido.")).toBeInTheDocument();
+		expect(screen.getByText("As senhas não coincidem.")).toBeInTheDocument();
+
+		await userEvent.type(screen.getByLabelText("Email"), ".com");
+		await userEvent.clear(screen.getByLabelText("Confirmar senha"));
+		await digitar("Confirmar senha", "segredo");
+		await clicar("Cadastrar");
+		expect(await screen.findByLabelText("Email ou usuário")).toHaveValue("ana");
+		expect(
+			screen.getByText("Conta criada. Entre para continuar."),
+		).toBeInTheDocument();
 	});
 });

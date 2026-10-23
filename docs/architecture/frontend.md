@@ -19,6 +19,22 @@ envia ao display. Pixel desligado é branco; ligado é preto. Há duas visões: 
 botões Enviar e Limpar quadro) e **Configurações** (`cols` e `rows`). Telemetria está fora do escopo,
 mas a estrutura não impede novas telas.
 
+## Login
+
+O app abre numa tela de login (`src/features/auth/`) sobre o mesmo fundo, num `GlassSurface`. Campos:
+"Email ou usuário" e "Senha"; o link "Cadastre-se" troca o **conteúdo do mesmo pane** (altura animada
+por `AutoHeight`) para email, usuário, senha e confirmar senha. Depois de cadastrar, volta ao login
+com o usuário preenchido.
+
+- **Validação (`validation.ts`):** login só exige os dois campos preenchidos; cadastro exige todos,
+  email com formato válido e confirmação igual à senha.
+- **Serviço:** `src/services/auth.ts` tem `login` e `signup` mockados com atraso, no mesmo molde do
+  `sendFrame`. Sem backend, não há autenticação real nem sessão persistida: recarregar volta ao login.
+- **Transição:** `App` guarda `authenticated` (sem roteador) e usa `AnimatePresence mode="wait"`. O
+  pane de login sobe (~0,7 s) até sair da tela e só então o display surge devagar (~1,6 s).
+  `opacity` é animada no próprio `GlassSurface`/`TabBar` (`motionProps`), não num ancestral, para não
+  perder a refração do `backdrop-filter`.
+
 ## Stack
 
 | Camada | Escolha |
