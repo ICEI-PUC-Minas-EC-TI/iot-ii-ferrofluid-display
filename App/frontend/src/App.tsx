@@ -1,7 +1,7 @@
 import { MotionConfig } from "motion/react";
 import { useReducer, useState } from "react";
 import { GlassFilter } from "./components/GlassFilter";
-import { GlassPanel } from "./components/GlassPanel";
+import { GlassSurface } from "./components/GlassSurface";
 import { TabBar } from "./components/TabBar";
 import { DisplayControl } from "./features/display-control/DisplayControl";
 import { createFrame } from "./features/display-control/frame";
@@ -46,7 +46,7 @@ export default function App() {
 					</p>
 				</header>
 				<TabBar tabs={TABS} value={tab} onChange={setTab} />
-				<GlassPanel>
+				<GlassSurface>
 					<div
 						role="tabpanel"
 						id={`painel-${tab}`}
@@ -63,7 +63,7 @@ export default function App() {
 							<SettingsPanel settings={settings} onChange={handleSettings} />
 						)}
 					</div>
-				</GlassPanel>
+				</GlassSurface>
 			</main>
 		</MotionConfig>
 	);
