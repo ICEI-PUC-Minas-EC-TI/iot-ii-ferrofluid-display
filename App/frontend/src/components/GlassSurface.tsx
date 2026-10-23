@@ -1,3 +1,4 @@
+import { type HTMLMotionProps, motion } from "motion/react";
 import {
 	Fragment,
 	type ReactNode,
@@ -29,6 +30,11 @@ type GlassSurfaceProps = {
 	/** Opacidade da película fosca sobre o vidro, de 0 a 1. */
 	backgroundOpacity?: number;
 	saturation?: number;
+	/** Animação do próprio vidro (entrada/saída); opacity aqui, e não num ancestral, preserva a refração. */
+	motionProps?: Omit<
+		HTMLMotionProps<"div">,
+		"ref" | "style" | "className" | "children"
+	>;
 };
 
 type Size = { width: number; height: number };
@@ -85,6 +91,7 @@ export function GlassSurface({
 	blueOffset = 20,
 	backgroundOpacity = 0.1,
 	saturation = 1.4,
+	motionProps,
 }: GlassSurfaceProps) {
 	const id = useId().replace(/:/g, "-");
 	const filterId = `glass-surface-${id}`;
@@ -115,7 +122,8 @@ export function GlassSurface({
 			: undefined;
 
 	return (
-		<div
+		<motion.div
+			{...motionProps}
 			ref={ref}
 			className={`glass-surface ${className}`}
 			style={
@@ -187,6 +195,6 @@ export function GlassSurface({
 			</svg>
 			<span className="glass-surface__sheen" aria-hidden="true" />
 			<div className="relative z-10 p-5 sm:p-7">{children}</div>
-		</div>
+		</motion.div>
 	);
 }
