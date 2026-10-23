@@ -16,6 +16,10 @@ type ModalProps = {
 /**
  * Base dos modais. Vai para um portal no `body`: o `backdrop-filter` do `GlassSurface` cria um
  * containing block e prenderia um `position: fixed` aninhado dentro do painel.
+ *
+ * O desfoque do fundo fica num irmão do diálogo, não num ancestral: um ancestral com
+ * `backdrop-filter` viraria a raiz do fundo e o vidro do diálogo perderia a refração. A película
+ * mais fosca (`backgroundOpacity`) garante a leitura mesmo onde o vidro refrata pouco.
  */
 export function Modal({
 	open,
@@ -44,7 +48,7 @@ export function Modal({
 			{open && (
 				<motion.div
 					key="modal"
-					className="fixed inset-0 z-50 flex items-center justify-center bg-black/30 px-4"
+					className="fixed inset-0 z-50 flex items-center justify-center px-4"
 					initial={{ opacity: 0 }}
 					animate={{ opacity: 1 }}
 					exit={{ opacity: 0 }}
@@ -55,7 +59,7 @@ export function Modal({
 						tabIndex={-1}
 						aria-hidden="true"
 						onClick={onClose}
-						className="absolute inset-0 cursor-default"
+						className="absolute inset-0 cursor-default bg-black/20 backdrop-blur-md"
 					/>
 					{/* biome-ignore lint/a11y/useAriaPropsSupportedByRole: o role é sempre dialog ou alertdialog, ambos aceitam aria-modal */}
 					<div
@@ -65,7 +69,7 @@ export function Modal({
 						aria-labelledby={titleId}
 						className="relative w-full max-w-sm"
 					>
-						<GlassSurface>
+						<GlassSurface backgroundOpacity={0.6}>
 							<div className="flex flex-col gap-4">
 								<h2
 									id={titleId}
