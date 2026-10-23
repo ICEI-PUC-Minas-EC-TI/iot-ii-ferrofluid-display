@@ -16,6 +16,7 @@ import (
 	"ferrofluid-display/backend/internal/config"
 	"ferrofluid-display/backend/internal/database"
 	"ferrofluid-display/backend/internal/display"
+	"ferrofluid-display/backend/internal/favorites"
 	"ferrofluid-display/backend/internal/frames"
 	"ferrofluid-display/backend/internal/httpapi"
 )
@@ -38,7 +39,7 @@ func run(logger *slog.Logger) error {
 	if err != nil {
 		return err
 	}
-	if err := database.Migrate(db, &auth.User{}, &frames.HistoryEntry{}); err != nil {
+	if err := database.Migrate(db, &auth.User{}, &frames.HistoryEntry{}, &favorites.Favorite{}); err != nil {
 		return err
 	}
 	sqlDB, err := db.DB()
@@ -54,6 +55,8 @@ func run(logger *slog.Logger) error {
 	tokens := auth.NewTokens([]byte(cfg.JWTSecret))
 	authSvc := auth.NewService(auth.NewGormRepository(db), tokens, time.Now)
 
+	favoritesSvc := favorites.NewService(favorites.NewGormRepository(db), framesSvc, dims)
+
 	gin.SetMode(gin.ReleaseMode)
 	srv := &http.Server{
 		Addr: ":" + cfg.Port,
@@ -62,6 +65,7 @@ func run(logger *slog.Logger) error {
 			Protected: []httpapi.Registrar{
 				display.NewHandler(dims),
 				frames.NewHandler(framesSvc, logger),
+				favorites.NewHandler(favoritesSvc, logger),
 			},
 		}),
 		ReadHeaderTimeout: 5 * time.Second,
