@@ -16,6 +16,8 @@ func full() map[string]string {
 		"MYSQL_DATABASE": "db",
 		"MYSQL_USER":     "user",
 		"MYSQL_PASSWORD": "pass",
+		"DISPLAY_ROWS":   "9",
+		"DISPLAY_COLS":   "16",
 	}
 }
 
@@ -56,5 +58,36 @@ func TestLoadListaTodasAsVariaveisFaltando(t *testing.T) {
 		if !strings.Contains(err.Error(), nome) {
 			t.Errorf("erro %q não cita %s", err, nome)
 		}
+	}
+}
+
+func TestLoadLeDimensoesDoDisplay(t *testing.T) {
+	cfg, err := Load(env(full()))
+	if err != nil {
+		t.Fatalf("erro inesperado: %v", err)
+	}
+	if cfg.Display.Rows != 9 || cfg.Display.Columns != 16 {
+		t.Errorf("Display = %+v, quer 9x16", cfg.Display)
+	}
+}
+
+func TestLoadRejeitaDimensoesInvalidas(t *testing.T) {
+	for _, valor := range []string{"abc", "0", "-3"} {
+		m := full()
+		m["DISPLAY_ROWS"] = valor
+		_, err := Load(env(m))
+		if err == nil || !strings.Contains(err.Error(), "DISPLAY_ROWS") {
+			t.Errorf("DISPLAY_ROWS=%q: erro = %v, quer citar DISPLAY_ROWS", valor, err)
+		}
+	}
+}
+
+func TestLoadExigeDimensoesDoDisplay(t *testing.T) {
+	m := full()
+	delete(m, "DISPLAY_ROWS")
+	delete(m, "DISPLAY_COLS")
+	_, err := Load(env(m))
+	if err == nil || !strings.Contains(err.Error(), "DISPLAY_ROWS") || !strings.Contains(err.Error(), "DISPLAY_COLS") {
+		t.Errorf("erro = %v, quer citar DISPLAY_ROWS e DISPLAY_COLS", err)
 	}
 }

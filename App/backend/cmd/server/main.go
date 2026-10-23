@@ -14,6 +14,8 @@ import (
 
 	"ferrofluid-display/backend/internal/config"
 	"ferrofluid-display/backend/internal/database"
+	"ferrofluid-display/backend/internal/display"
+	"ferrofluid-display/backend/internal/frames"
 	"ferrofluid-display/backend/internal/httpapi"
 )
 
@@ -41,10 +43,17 @@ func run(logger *slog.Logger) error {
 	}
 	defer sqlDB.Close()
 
+	dims := display.Dimensions{Rows: cfg.Display.Rows, Columns: cfg.Display.Columns}
+	// Sink falso até o protocolo do firmware ser decidido (ADR 0002).
+	framesSvc := frames.NewService(display.NewLogSink(logger), dims)
+
 	gin.SetMode(gin.ReleaseMode)
 	srv := &http.Server{
-		Addr:              ":" + cfg.Port,
-		Handler:           httpapi.NewRouter(logger, sqlDB),
+		Addr: ":" + cfg.Port,
+		Handler: httpapi.NewRouter(logger, sqlDB,
+			display.NewHandler(dims),
+			frames.NewHandler(framesSvc, logger),
+		),
 		ReadHeaderTimeout: 5 * time.Second,
 	}
 

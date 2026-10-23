@@ -8,10 +8,19 @@ import (
 	"github.com/gin-gonic/gin"
 )
 
-func NewRouter(logger *slog.Logger, db Pinger) *gin.Engine {
+// Registrar registra as rotas de uma funcionalidade no grupo /api/v1.
+type Registrar interface {
+	Register(g *gin.RouterGroup)
+}
+
+func NewRouter(logger *slog.Logger, db Pinger, v1 ...Registrar) *gin.Engine {
 	r := gin.New()
 	r.Use(gin.Recovery(), requestLogger(logger))
 	r.GET("/health", health(logger, db))
+	api := r.Group("/api/v1")
+	for _, reg := range v1 {
+		reg.Register(api)
+	}
 	return r
 }
 

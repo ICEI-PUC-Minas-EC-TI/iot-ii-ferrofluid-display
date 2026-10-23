@@ -3,6 +3,7 @@ package config
 
 import (
 	"fmt"
+	"strconv"
 	"strings"
 )
 
@@ -14,21 +15,40 @@ type MySQL struct {
 	Password string
 }
 
+type Display struct {
+	Rows    int
+	Columns int
+}
+
 type Config struct {
-	Port  string
-	MySQL MySQL
+	Port    string
+	MySQL   MySQL
+	Display Display
 }
 
 // Load lê a configuração usando getenv (os.Getenv em produção). Se faltar
 // variável obrigatória, o erro lista todas de uma vez.
 func Load(getenv func(string) string) (Config, error) {
-	var faltando []string
+	var faltando, invalidas []string
 	obrigatoria := func(nome string) string {
 		v := getenv(nome)
 		if v == "" {
 			faltando = append(faltando, nome)
 		}
 		return v
+	}
+
+	inteiroPositivo := func(nome string) int {
+		v := obrigatoria(nome)
+		if v == "" {
+			return 0
+		}
+		n, err := strconv.Atoi(v)
+		if err != nil || n <= 0 {
+			invalidas = append(invalidas, nome)
+			return 0
+		}
+		return n
 	}
 
 	cfg := Config{
@@ -40,13 +60,24 @@ func Load(getenv func(string) string) (Config, error) {
 			User:     obrigatoria("MYSQL_USER"),
 			Password: obrigatoria("MYSQL_PASSWORD"),
 		},
+		Display: Display{
+			Rows:    inteiroPositivo("DISPLAY_ROWS"),
+			Columns: inteiroPositivo("DISPLAY_COLS"),
+		},
 	}
 	if cfg.Port == "" {
 		cfg.Port = "8080"
 	}
 
+	var problemas []string
 	if len(faltando) > 0 {
-		return Config{}, fmt.Errorf("variáveis de ambiente obrigatórias ausentes: %s", strings.Join(faltando, ", "))
+		problemas = append(problemas, "variáveis de ambiente obrigatórias ausentes: "+strings.Join(faltando, ", "))
+	}
+	if len(invalidas) > 0 {
+		problemas = append(problemas, "devem ser inteiros positivos: "+strings.Join(invalidas, ", "))
+	}
+	if len(problemas) > 0 {
+		return Config{}, fmt.Errorf("%s", strings.Join(problemas, "; "))
 	}
 	return cfg, nil
 }
