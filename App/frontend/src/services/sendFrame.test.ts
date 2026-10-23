@@ -1,6 +1,6 @@
 import { createFrame } from "../features/display-control/frame";
 import { installFakeApi } from "../test/fakeApi";
-import { flattenFrame, sendFrame } from "./sendFrame";
+import { flattenFrame, sendFrame, unflattenFrame } from "./sendFrame";
 
 afterEach(() => vi.unstubAllGlobals());
 
@@ -12,6 +12,22 @@ describe("flattenFrame", () => {
 				[false, true, true],
 			]),
 		).toEqual([1, 0, 0, 0, 1, 1]);
+	});
+});
+
+describe("unflattenFrame", () => {
+	it("remonta o quadro em ordem de linha", () => {
+		expect(unflattenFrame([1, 0, 0, 0, 1, 1], 2, 3)).toEqual([
+			[true, false, false],
+			[false, true, true],
+		]);
+	});
+
+	it("é o inverso de flattenFrame", () => {
+		const frame = createFrame(3, 4);
+		frame[0][3] = true;
+		frame[2][1] = true;
+		expect(unflattenFrame(flattenFrame(frame), 3, 4)).toEqual(frame);
 	});
 });
 

@@ -12,6 +12,17 @@ export function flattenFrame(frame: Frame): number[] {
 	return frame.flatMap((row) => row.map((on) => (on ? 1 : 0)));
 }
 
+/** O inverso de `flattenFrame`: remonta o quadro a partir de `data` e das dimensões. */
+export function unflattenFrame(
+	data: number[],
+	rows: number,
+	cols: number,
+): Frame {
+	return Array.from({ length: rows }, (_, row) =>
+		Array.from({ length: cols }, (_, col) => data[row * cols + col] === 1),
+	);
+}
+
 export const sendFrame: SendFrame = (frame, rows, cols) =>
 	apiFetch("/frames", {
 		method: "POST",

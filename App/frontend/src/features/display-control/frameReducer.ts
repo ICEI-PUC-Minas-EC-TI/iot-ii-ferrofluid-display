@@ -4,7 +4,9 @@ export type FrameAction =
 	| { type: "toggle"; row: number; col: number }
 	| { type: "set"; row: number; col: number; value: boolean }
 	| { type: "clear" }
-	| { type: "resize"; rows: number; cols: number };
+	| { type: "resize"; rows: number; cols: number }
+	/** Troca o quadro inteiro, inclusive o tamanho (histórico e favoritos). */
+	| { type: "load"; frame: Frame };
 
 function setPixel(
 	frame: Frame,
@@ -34,5 +36,7 @@ export function frameReducer(frame: Frame, action: FrameAction): Frame {
 			return createFrame(frame.length, frame[0]?.length ?? 0);
 		case "resize":
 			return resizeFrame(frame, action.rows, action.cols);
+		case "load":
+			return action.frame;
 	}
 }

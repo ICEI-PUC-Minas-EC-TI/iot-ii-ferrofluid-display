@@ -59,4 +59,11 @@ describe("frameReducer", () => {
 			frameReducer(frame, { type: "resize", rows: 3, cols: 3 })[1][1],
 		).toBe(true);
 	});
+
+	it("load troca o quadro inteiro, inclusive o tamanho", () => {
+		const carregado = [[true, false, true]];
+		expect(
+			frameReducer(createFrame(2, 2), { type: "load", frame: carregado }),
+		).toBe(carregado);
+	});
 });
