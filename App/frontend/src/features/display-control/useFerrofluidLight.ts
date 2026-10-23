@@ -1,7 +1,6 @@
 import { type PointerEvent, useCallback, useEffect, useRef } from "react";
+import { FERROFLUID } from "./ferrofluid";
 import { computeLight } from "./light";
-
-const BLUR_PER_CELL = 0.21;
 
 /**
  * Liga o ponteiro ao filtro do ferrofluido. Escreve direto nos atributos SVG (no máximo uma vez por
@@ -35,7 +34,7 @@ export function useFerrofluidLight() {
 		light.setAttribute("z", String(z));
 		blurRef.current?.setAttribute(
 			"stdDeviation",
-			String(+(cell * BLUR_PER_CELL).toFixed(2)),
+			String(+(cell * FERROFLUID.blurPerCell).toFixed(2)),
 		);
 	}, []);
 

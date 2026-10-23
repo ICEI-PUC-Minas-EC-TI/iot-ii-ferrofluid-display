@@ -1,6 +1,7 @@
 import { motion } from "motion/react";
 import { useEffect, useRef, useState } from "react";
 import { FerrofluidFilter } from "./FerrofluidFilter";
+import { pixelGap } from "./ferrofluid";
 import type { Frame } from "./frame";
 import type { FrameAction } from "./frameReducer";
 import { InkLayer } from "./InkLayer";
@@ -65,7 +66,7 @@ export function PixelGrid({ frame, dispatch }: PixelGridProps) {
 		<div
 			ref={light.boardRef}
 			className="ferrofluid-board relative w-full touch-none select-none"
-			style={{ ["--pixel-gap" as string]: cols > 20 ? "3px" : "6px" }}
+			style={{ ["--pixel-gap" as string]: `${pixelGap(cols)}px` }}
 			onPointerMove={light.onPointerMove}
 			onPointerLeave={light.onPointerLeave}
 		>

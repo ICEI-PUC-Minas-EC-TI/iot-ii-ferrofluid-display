@@ -1,4 +1,5 @@
 import type { RefObject } from "react";
+import { FERROFLUID } from "./ferrofluid";
 
 type FerrofluidFilterProps = {
 	lightRef: RefObject<SVGFEPointLightElement | null>;
@@ -13,7 +14,7 @@ export function FerrofluidFilter({ lightRef, blurRef }: FerrofluidFilterProps) {
 	return (
 		<svg aria-hidden="true" width="0" height="0" className="absolute">
 			<filter
-				id="ferrofluid-goo"
+				id={FERROFLUID.filterId}
 				x="-5%"
 				y="-5%"
 				width="110%"
@@ -30,15 +31,19 @@ export function FerrofluidFilter({ lightRef, blurRef }: FerrofluidFilterProps) {
 				<feColorMatrix
 					in="blur"
 					type="matrix"
-					values="1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  0 0 0 22 -9"
+					values={FERROFLUID.thresholdMatrix}
 					result="goo"
 				/>
-				<feGaussianBlur in="goo" stdDeviation="2.5" result="soft" />
+				<feGaussianBlur
+					in="goo"
+					stdDeviation={FERROFLUID.softBlur}
+					result="soft"
+				/>
 				<feSpecularLighting
 					in="soft"
-					surfaceScale="6"
-					specularConstant="0.8"
-					specularExponent="36"
+					surfaceScale={FERROFLUID.surfaceScale}
+					specularConstant={FERROFLUID.specularConstant}
+					specularExponent={FERROFLUID.specularExponent}
 					lightingColor="#ffffff"
 					result="spec"
 				>
