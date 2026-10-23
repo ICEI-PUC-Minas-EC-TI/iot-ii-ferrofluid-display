@@ -18,6 +18,7 @@ func full() map[string]string {
 		"MYSQL_PASSWORD": "pass",
 		"DISPLAY_ROWS":   "9",
 		"DISPLAY_COLS":   "16",
+		"JWT_SECRET":     "segredo-de-teste-com-32-caracteres!",
 	}
 }
 
@@ -89,5 +90,33 @@ func TestLoadExigeDimensoesDoDisplay(t *testing.T) {
 	_, err := Load(env(m))
 	if err == nil || !strings.Contains(err.Error(), "DISPLAY_ROWS") || !strings.Contains(err.Error(), "DISPLAY_COLS") {
 		t.Errorf("erro = %v, quer citar DISPLAY_ROWS e DISPLAY_COLS", err)
+	}
+}
+
+func TestLoadLeSegredoJWT(t *testing.T) {
+	cfg, err := Load(env(full()))
+	if err != nil {
+		t.Fatalf("erro inesperado: %v", err)
+	}
+	if cfg.JWTSecret != "segredo-de-teste-com-32-caracteres!" {
+		t.Errorf("JWTSecret = %q", cfg.JWTSecret)
+	}
+}
+
+func TestLoadExigeSegredoJWT(t *testing.T) {
+	m := full()
+	delete(m, "JWT_SECRET")
+	_, err := Load(env(m))
+	if err == nil || !strings.Contains(err.Error(), "JWT_SECRET") {
+		t.Errorf("erro = %v, quer citar JWT_SECRET", err)
+	}
+}
+
+func TestLoadRejeitaSegredoJWTCurto(t *testing.T) {
+	m := full()
+	m["JWT_SECRET"] = "curto"
+	_, err := Load(env(m))
+	if err == nil || !strings.Contains(err.Error(), "JWT_SECRET") || !strings.Contains(err.Error(), "32") {
+		t.Errorf("erro = %v, quer citar JWT_SECRET e 32", err)
 	}
 }

@@ -3,6 +3,7 @@ package httpapi_test
 import (
 	"context"
 	"errors"
+	"ferrofluid-display/backend/internal/auth"
 	"github.com/gin-gonic/gin"
 	"io"
 	"log/slog"
@@ -11,6 +12,7 @@ import (
 	"os"
 	"strings"
 	"testing"
+	"time"
 
 	"ferrofluid-display/backend/internal/display"
 	"ferrofluid-display/backend/internal/frames"
@@ -34,10 +36,12 @@ func (s *sinkFalso) Send(_ context.Context, f display.Frame) error {
 func chama(sink *sinkFalso, method, path, body string) *httptest.ResponseRecorder {
 	dims := display.Dimensions{Rows: 2, Columns: 3}
 	logger := slog.New(slog.NewJSONHandler(io.Discard, nil))
-	r := httpapi.NewRouter(logger, okPinger{},
-		display.NewHandler(dims),
-		frames.NewHandler(frames.NewService(sink, dims), logger),
-	)
+	r := httpapi.NewRouter(logger, okPinger{}, func(c *gin.Context) { c.Next() }, httpapi.Routes{
+		Protected: []httpapi.Registrar{
+			display.NewHandler(dims),
+			frames.NewHandler(frames.NewService(sink, dims), logger),
+		},
+	})
 	rec := httptest.NewRecorder()
 	req := httptest.NewRequest(method, path, strings.NewReader(body))
 	req.Header.Set("Content-Type", "application/json")
@@ -105,4 +109,42 @@ func TestPostFramesRejeitaCorpoGrande(t *testing.T) {
 func TestMain(m *testing.M) {
 	gin.SetMode(gin.ReleaseMode)
 	os.Exit(m.Run())
+}
+
+func TestRotasProtegidasExigemToken(t *testing.T) {
+	dims := display.Dimensions{Rows: 2, Columns: 3}
+	logger := slog.New(slog.NewJSONHandler(io.Discard, nil))
+	tokens := auth.NewTokens([]byte("segredo-de-teste-com-32-caracteres!"))
+	r := httpapi.NewRouter(logger, okPinger{}, auth.Require(tokens, time.Now), httpapi.Routes{
+		Protected: []httpapi.Registrar{
+			display.NewHandler(dims),
+			frames.NewHandler(frames.NewService(&sinkFalso{}, dims), logger),
+		},
+	})
+	tok, _, _ := tokens.Issue(1, time.Hour, time.Now())
+
+	for _, rota := range []struct{ method, path string }{
+		{http.MethodGet, "/api/v1/display"},
+		{http.MethodPost, "/api/v1/frames"},
+	} {
+		rec := httptest.NewRecorder()
+		r.ServeHTTP(rec, httptest.NewRequest(rota.method, rota.path, nil))
+		if rec.Code != http.StatusUnauthorized {
+			t.Errorf("%s %s sem token: status = %d, quer 401", rota.method, rota.path, rec.Code)
+		}
+	}
+
+	rec := httptest.NewRecorder()
+	req := httptest.NewRequest(http.MethodGet, "/api/v1/display", nil)
+	req.Header.Set("Authorization", "Bearer "+tok)
+	r.ServeHTTP(rec, req)
+	if rec.Code != http.StatusOK {
+		t.Errorf("com token: status = %d, quer 200", rec.Code)
+	}
+
+	rec = httptest.NewRecorder()
+	r.ServeHTTP(rec, httptest.NewRequest(http.MethodGet, "/health", nil))
+	if rec.Code != http.StatusOK {
+		t.Errorf("/health sem token: status = %d, quer 200", rec.Code)
+	}
 }

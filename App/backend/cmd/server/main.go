@@ -12,6 +12,7 @@ import (
 
 	"github.com/gin-gonic/gin"
 
+	"ferrofluid-display/backend/internal/auth"
 	"ferrofluid-display/backend/internal/config"
 	"ferrofluid-display/backend/internal/database"
 	"ferrofluid-display/backend/internal/display"
@@ -37,6 +38,9 @@ func run(logger *slog.Logger) error {
 	if err != nil {
 		return err
 	}
+	if err := database.Migrate(db, &auth.User{}); err != nil {
+		return err
+	}
 	sqlDB, err := db.DB()
 	if err != nil {
 		return err
@@ -47,13 +51,19 @@ func run(logger *slog.Logger) error {
 	// Sink falso até o protocolo do firmware ser decidido (ADR 0002).
 	framesSvc := frames.NewService(display.NewLogSink(logger), dims)
 
+	tokens := auth.NewTokens([]byte(cfg.JWTSecret))
+	authSvc := auth.NewService(auth.NewGormRepository(db), tokens, time.Now)
+
 	gin.SetMode(gin.ReleaseMode)
 	srv := &http.Server{
 		Addr: ":" + cfg.Port,
-		Handler: httpapi.NewRouter(logger, sqlDB,
-			display.NewHandler(dims),
-			frames.NewHandler(framesSvc, logger),
-		),
+		Handler: httpapi.NewRouter(logger, sqlDB, auth.Require(tokens, time.Now), httpapi.Routes{
+			Public: []httpapi.Registrar{auth.NewHandler(authSvc)},
+			Protected: []httpapi.Registrar{
+				display.NewHandler(dims),
+				frames.NewHandler(framesSvc, logger),
+			},
+		}),
 		ReadHeaderTimeout: 5 * time.Second,
 	}
 

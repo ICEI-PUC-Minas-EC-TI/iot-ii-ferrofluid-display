@@ -13,13 +13,27 @@ type Registrar interface {
 	Register(g *gin.RouterGroup)
 }
 
-func NewRouter(logger *slog.Logger, db Pinger, v1 ...Registrar) *gin.Engine {
+// Routes separa as rotas públicas das que exigem autenticação.
+type Routes struct {
+	Public    []Registrar
+	Protected []Registrar
+}
+
+// NewRouter monta /health e o grupo /api/v1; as rotas protegidas passam por require.
+func NewRouter(logger *slog.Logger, db Pinger, require gin.HandlerFunc, routes Routes) *gin.Engine {
 	r := gin.New()
 	r.Use(gin.Recovery(), requestLogger(logger))
 	r.GET("/health", health(logger, db))
+
 	api := r.Group("/api/v1")
-	for _, reg := range v1 {
+	for _, reg := range routes.Public {
 		reg.Register(api)
+	}
+	if len(routes.Protected) > 0 {
+		protected := api.Group("", require)
+		for _, reg := range routes.Protected {
+			reg.Register(protected)
+		}
 	}
 	return r
 }

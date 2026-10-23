@@ -20,10 +20,13 @@ type Display struct {
 	Columns int
 }
 
+const minJWTSecretLen = 32
+
 type Config struct {
-	Port    string
-	MySQL   MySQL
-	Display Display
+	Port      string
+	JWTSecret string
+	MySQL     MySQL
+	Display   Display
 }
 
 // Load lê a configuração usando getenv (os.Getenv em produção). Se faltar
@@ -52,7 +55,8 @@ func Load(getenv func(string) string) (Config, error) {
 	}
 
 	cfg := Config{
-		Port: getenv("PORT"),
+		Port:      getenv("PORT"),
+		JWTSecret: obrigatoria("JWT_SECRET"),
 		MySQL: MySQL{
 			Host:     obrigatoria("MYSQL_HOST"),
 			Port:     obrigatoria("MYSQL_PORT"),
@@ -70,6 +74,9 @@ func Load(getenv func(string) string) (Config, error) {
 	}
 
 	var problemas []string
+	if cfg.JWTSecret != "" && len(cfg.JWTSecret) < minJWTSecretLen {
+		problemas = append(problemas, fmt.Sprintf("JWT_SECRET deve ter ao menos %d caracteres", minJWTSecretLen))
+	}
 	if len(faltando) > 0 {
 		problemas = append(problemas, "variáveis de ambiente obrigatórias ausentes: "+strings.Join(faltando, ", "))
 	}

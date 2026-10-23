@@ -17,7 +17,7 @@ func (f fakePinger) PingContext(context.Context) error { return f.err }
 func chamaHealth(p Pinger) *httptest.ResponseRecorder {
 	logger := slog.New(slog.NewJSONHandler(io.Discard, nil))
 	rec := httptest.NewRecorder()
-	NewRouter(logger, p).ServeHTTP(rec, httptest.NewRequest(http.MethodGet, "/health", nil))
+	NewRouter(logger, p, nil, Routes{}).ServeHTTP(rec, httptest.NewRequest(http.MethodGet, "/health", nil))
 	return rec
 }
 
