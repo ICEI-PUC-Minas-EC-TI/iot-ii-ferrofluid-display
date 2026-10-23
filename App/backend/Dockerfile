@@ -1,10 +1,16 @@
-FROM golang:1.25-alpine AS builder
+FROM golang:1.25-alpine AS base
 
 WORKDIR /src
 
 COPY go.mod go.sum ./
 RUN go mod download
 
+# Desenvolvimento: código montado por volume, recompila e reinicia com air.
+FROM base AS dev
+RUN go install github.com/air-verse/air@v1.65.0
+CMD ["air", "-c", ".air.toml"]
+
+FROM base AS builder
 COPY . .
 RUN CGO_ENABLED=0 GOOS=linux go build -o /out/backend ./cmd/server
 

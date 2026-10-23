@@ -1,0 +1,11 @@
+root = "."
+tmp_dir = "tmp"
+
+[build]
+  cmd = "go build -o ./tmp/server ./cmd/server"
+  bin = "./tmp/server"
+  include_ext = ["go"]
+  exclude_dir = ["tmp"]
+  # Polling: eventos de arquivo não atravessam bind mounts em alguns hosts.
+  poll = true
+  poll_interval = 500
