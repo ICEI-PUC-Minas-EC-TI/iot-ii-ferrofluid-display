@@ -9,6 +9,7 @@ import {
 type SettingsPanelProps = {
 	settings: Settings;
 	onChange: (next: Settings) => void;
+	onLogout: () => void;
 };
 
 type Field = keyof Settings;
@@ -18,7 +19,11 @@ const FIELDS: { field: Field; label: string }[] = [
 	{ field: "rows", label: "Linhas" },
 ];
 
-export function SettingsPanel({ settings, onChange }: SettingsPanelProps) {
+export function SettingsPanel({
+	settings,
+	onChange,
+	onLogout,
+}: SettingsPanelProps) {
 	// Rascunho em texto: permite apagar o campo ao digitar sem aplicar um valor inválido.
 	const [draft, setDraft] = useState({
 		rows: String(settings.rows),
@@ -69,6 +74,13 @@ export function SettingsPanel({ settings, onChange }: SettingsPanelProps) {
 				Limites de {DIMENSION_MIN} a {DIMENSION_MAX} — valores de
 				desenvolvimento, não do hardware.
 			</p>
+			<button
+				type="button"
+				onClick={onLogout}
+				className="self-start rounded-2xl border border-black/15 bg-white/50 px-5 py-3 text-sm font-medium text-neutral-900 outline-none transition-colors hover:bg-white/70 focus-visible:ring-2 focus-visible:ring-black/60"
+			>
+				Sair
+			</button>
 		</div>
 	);
 }

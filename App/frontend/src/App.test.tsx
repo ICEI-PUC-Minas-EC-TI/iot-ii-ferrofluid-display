@@ -4,6 +4,14 @@ import App from "./App";
 
 beforeEach(() => localStorage.clear());
 
+async function entrar(manter: boolean) {
+	await digitar("Email ou usuário", "ana");
+	await digitar("Senha", "segredo");
+	if (manter) await userEvent.click(screen.getByLabelText("Manter conectado"));
+	await clicar("Entrar");
+	return screen.findByRole("tablist", {}, { timeout: 5000 });
+}
+
 const digitar = async (rotulo: string, valor: string) =>
 	userEvent.type(await screen.findByLabelText(rotulo), valor);
 const clicar = (nome: string) =>
@@ -59,5 +67,32 @@ describe("App", () => {
 		expect(
 			screen.getByText("Conta criada. Entre para continuar."),
 		).toBeInTheDocument();
+	});
+
+	it("sem marcar Manter conectado, recarregar volta ao login", async () => {
+		const primeira = render(<App />);
+		await entrar(false);
+		primeira.unmount();
+		render(<App />);
+		expect(screen.getByRole("button", { name: "Entrar" })).toBeInTheDocument();
+	});
+
+	it("com Manter conectado, recarregar abre direto no display", async () => {
+		const primeira = render(<App />);
+		await entrar(true);
+		primeira.unmount();
+		render(<App />);
+		expect(screen.getByRole("tablist")).toBeInTheDocument();
+	});
+
+	it("Sair apaga a sessão e volta ao login", async () => {
+		const primeira = render(<App />);
+		await entrar(true);
+		await userEvent.click(screen.getByRole("tab", { name: "Configurações" }));
+		await clicar("Sair");
+		expect(await screen.findByLabelText("Senha")).toBeInTheDocument();
+		primeira.unmount();
+		render(<App />);
+		expect(screen.getByRole("button", { name: "Entrar" })).toBeInTheDocument();
 	});
 });

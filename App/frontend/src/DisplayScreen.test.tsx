@@ -15,12 +15,12 @@ beforeEach(() => localStorage.clear());
 
 describe("DisplayScreen", () => {
 	it("inicia na aba Controle com 144 pixels (9×16)", () => {
-		render(<DisplayScreen />);
+		render(<DisplayScreen onLogout={() => {}} />);
 		expect(pixels()).toHaveLength(144);
 	});
 
 	it("mudar Colunas para 10 resulta em 90 pixels", async () => {
-		render(<DisplayScreen />);
+		render(<DisplayScreen onLogout={() => {}} />);
 		await abrir("Configurações");
 		await definir("Colunas", "10");
 		await abrir("Controle");
@@ -28,7 +28,7 @@ describe("DisplayScreen", () => {
 	});
 
 	it("o quadro sobrevive à troca de aba", async () => {
-		render(<DisplayScreen />);
+		render(<DisplayScreen onLogout={() => {}} />);
 		fireEvent.pointerDown(pixels()[0]);
 		fireEvent.pointerUp(window);
 		await abrir("Configurações");
@@ -37,7 +37,7 @@ describe("DisplayScreen", () => {
 	});
 
 	it("redimensionar preserva a área comum", async () => {
-		render(<DisplayScreen />);
+		render(<DisplayScreen onLogout={() => {}} />);
 		fireEvent.pointerDown(pixels()[0]);
 		fireEvent.pointerUp(window);
 		await abrir("Configurações");
@@ -48,7 +48,7 @@ describe("DisplayScreen", () => {
 	});
 
 	it("digitar uma dimensão não corta o desenho no meio da digitação", async () => {
-		render(<DisplayScreen />);
+		render(<DisplayScreen onLogout={() => {}} />);
 		fireEvent.pointerDown(pixels()[10]);
 		fireEvent.pointerUp(window);
 		await abrir("Configurações");
@@ -59,18 +59,18 @@ describe("DisplayScreen", () => {
 	});
 
 	it("restaura as dimensões salvas ao recarregar", async () => {
-		const primeira = render(<DisplayScreen />);
+		const primeira = render(<DisplayScreen onLogout={() => {}} />);
 		await abrir("Configurações");
 		await definir("Colunas", "10");
 		await userEvent.keyboard("{Enter}");
 		primeira.unmount();
-		render(<DisplayScreen />);
+		render(<DisplayScreen onLogout={() => {}} />);
 		expect(pixels()).toHaveLength(90);
 	});
 
 	it("enviar mostra Enviando… e a troca de aba não perde o status", async () => {
 		vi.useFakeTimers({ shouldAdvanceTime: true });
-		render(<DisplayScreen />);
+		render(<DisplayScreen onLogout={() => {}} />);
 		fireEvent.click(screen.getByRole("button", { name: "Enviar" }));
 		expect(
 			await screen.findByRole("button", { name: "Enviando…" }),

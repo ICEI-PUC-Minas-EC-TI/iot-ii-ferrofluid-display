@@ -4,11 +4,17 @@ import { SettingsPanel } from "./SettingsPanel";
 
 function setup() {
 	const onChange = vi.fn();
+	const onLogout = vi.fn();
 	render(
-		<SettingsPanel settings={{ rows: 9, cols: 16 }} onChange={onChange} />,
+		<SettingsPanel
+			settings={{ rows: 9, cols: 16 }}
+			onChange={onChange}
+			onLogout={onLogout}
+		/>,
 	);
 	return {
 		onChange,
+		onLogout,
 		colunas: screen.getByLabelText("Colunas") as HTMLInputElement,
 		linhas: screen.getByLabelText("Linhas") as HTMLInputElement,
 	};
@@ -53,6 +59,12 @@ describe("SettingsPanel", () => {
 		expect(onChange).not.toHaveBeenCalled();
 		fireEvent.blur(colunas);
 		expect(colunas).toHaveValue(16);
+	});
+
+	it("Sair chama onLogout", async () => {
+		const { onLogout } = setup();
+		await userEvent.click(screen.getByRole("button", { name: "Sair" }));
+		expect(onLogout).toHaveBeenCalledTimes(1);
 	});
 
 	it("explica que os limites são de desenvolvimento", () => {
