@@ -33,6 +33,7 @@ services:
       MYSQL_PASSWORD: ${MYSQL_PASSWORD}
       DISPLAY_ROWS: ${DISPLAY_ROWS}
       DISPLAY_COLS: ${DISPLAY_COLS}
+      JWT_SECRET: ${JWT_SECRET}
     volumes:
       - ./App/backend:/src
     ports:
