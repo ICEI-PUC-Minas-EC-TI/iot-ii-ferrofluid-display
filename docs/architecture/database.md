@@ -15,6 +15,8 @@ A pasta `Banco de Dados/` do template do curso existe e está vazia — estado e
 
 - `users`: `id`, `email` (único), `username` (único), `password_hash` (bcrypt), `created_at`. Email e
   username em minúsculas.
+- `frame_history`: `id`, `user_id` (FK para `users`, `ON DELETE CASCADE`, indexado), `rows`, `columns`,
+  `data` (JSON com o array achatado), `created_at`. No máximo 10 linhas por usuário.
 
 ## Modelo decidido
 

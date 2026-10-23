@@ -1,7 +1,7 @@
 # Backend (Go)
 
-**Estado:** fatias 1 a 3 do [ADR 0004](../adr/0004-backend.md) prontas (estrutura, `GET /health`, display,
-quadros e auth). Histórico e favoritos ainda não existem.
+**Estado:** fatias 1 a 4 do [ADR 0004](../adr/0004-backend.md) prontas (estrutura, `GET /health`, display,
+quadros, auth e histórico). Favoritos ainda não existem.
 
 ## O que existe
 
@@ -19,10 +19,15 @@ quadros e auth). Histórico e favoritos ainda não existem.
   Email e usuário são aparados e guardados em minúsculas; usuário: 3–32 de `a-z 0-9 _ . -`, sem `@`;
   senha: 8 caracteres a 72 bytes. Erros: `401 invalid_credentials` (igual para usuário inexistente e senha
   errada), `409 email_taken`/`username_taken`, `422 invalid_email`/`invalid_username`/`invalid_password`.
-- `/display` e `/frames` exigem `Authorization: Bearer <jwt>` (`401 unauthorized`); `/health` e as rotas
+- **Histórico** (`internal/frames`): `POST /frames` aceito pelo display grava o quadro para o usuário e
+  mantém só os 10 mais recentes (corte na mesma transação). Quadro inválido ou falha do display não
+  gravam; se só a gravação falhar, o envio responde 204 e o erro vai para o log.
+  `GET /api/v1/frames/history` → `200 {"items":[{id, rows, columns, data, createdAt}]}`, mais recente
+  primeiro; `DELETE /api/v1/frames/history` → `204`, idempotente. Cada usuário vê só o seu.
+- `/display` e `/frames` (inclusive o histórico) exigem `Authorization: Bearer <jwt>` (`401 unauthorized`); `/health` e as rotas
   de auth são públicas. Sem limite de tentativas de login por enquanto.
 - `JWT_SECRET` é obrigatório e tem de ter 32+ caracteres (`openssl rand -hex 32`).
-- Testes de repositório com MySQL real: `docker compose exec backend go test -tags integration ./internal/auth/`.
+- Testes de repositório com MySQL real: `docker compose exec backend go test -tags integration ./internal/auth/ ./internal/frames/`.
 - O display fica atrás de `display.Sink`; hoje é um `LogSink` falso. `frames.Service` serializa os
   envios com mutex (o último a chegar vence). `internal/display` guarda `Frame`, `Sink` e a validação.
 - Encerramento limpo em SIGINT/SIGTERM. Testes: `cd App/backend && go test ./...`.
