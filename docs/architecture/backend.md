@@ -1,19 +1,26 @@
 # Backend (Go)
 
-**Estado:** placeholder. `App/backend/main.go` expõe só `GET /health`, que faz `Ping` no MySQL e
-responde `200 ok` ou `503`. O próprio arquivo avisa que deve ser substituído pelo código real.
+**Estado:** decisões no [ADR 0004](../adr/0004-backend.md); código ainda é o placeholder
+`App/backend/main.go` com `GET /health` (faz `Ping` no MySQL e responde `200 ok` ou `503`).
 
 ## O que existe
 
 - Módulo Go em `App/backend/` (`go.mod`), driver `github.com/go-sql-driver/mysql`.
-- Configuração por variáveis de ambiente: `MYSQL_HOST`, `MYSQL_PORT`, `MYSQL_DATABASE`,
-  `MYSQL_USER`, `MYSQL_PASSWORD` (modelo em [`.env.example`](../../.env.example)).
-- Roda como serviço `backend` do [`docker-compose.yml`](../../docker-compose.yml), porta `8080`.
+- Configuração por variáveis de ambiente (modelo em [`.env.example`](../../.env.example)).
+- Serviço `backend` do [`docker-compose.yml`](../../docker-compose.yml), porta `8080`.
+
+## Decidido (a implementar)
+
+- Gin, HTTP/REST em JSON sob `/api/v1`; GORM com `AutoMigrate`; JWT + bcrypt.
+- Escopo: receber/validar quadros, repassar ao display, autenticar usuários, persistir usuários,
+  histórico (10) e favoritos (50).
+- Quadro na API: `{rows, columns, data}`, `data` achatado com `0`/`1`. Dimensões vêm de
+  `DISPLAY_ROWS`/`DISPLAY_COLS`; divergência retorna 422.
+- Endpoints, regras de histórico e favoritos, pacotes em `internal/`, formato de erro, logs, testes
+  e ordem das 5 fatias: ver o ADR.
 
 ## A definir
 
-- Responsabilidades reais do backend (telemetria? comandos para o display? API para o frontend?).
-- Estrutura de pacotes, roteamento, testes.
-- Contrato com o firmware e com o frontend. O frontend espera receber um quadro (`boolean[][]`)
-  junto com `rows` e `cols`; **validar essas dimensões contra o hardware real é responsabilidade
-  do backend** ([ADR 0003](../adr/0003-stack-frontend.md)).
+- Protocolo backend→firmware (o display fica atrás de `DisplaySink`, com fake por enquanto;
+  [ADR 0002](../adr/0002-plataforma-rpi5-vs-teensy.md)).
+- Prazos dos tokens, CI, deploy.

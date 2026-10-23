@@ -39,6 +39,9 @@ Termos de domínio do projeto Display de Ferrofluido. Este é o glossário que o
 | **Pixel** | Unidade endereçável da matriz; corresponde a exatamente um eletroímã. |
 | **Pixel ligado / desligado** | Ligado: eletroímã energizado, o ferrofluido forma pico. Desligado: eletroímã sem corrente. Na interface, ligado é preto e desligado é branco. |
 | **Quadro** | Estado de todos os pixels em um instante: o que o usuário monta e envia ao display. |
+| **Usuário** | Pessoa cadastrada que se autentica para enviar quadros. Identificada por email ou nome de usuário, ambos únicos. |
+| **Histórico** | Os últimos 10 quadros que um usuário enviou com sucesso ao display. Ao exceder 10, o mais antigo sai. |
+| **Favorito** | Quadro que o usuário salvou com um nome. É uma cópia independente: continua existindo mesmo depois de sair do histórico. |
 | **Gate (Fase de Validação)** | Ponto de decisão formal na timeline onde um resultado medido é comparado contra um critério pré-definido antes de travar design downstream (ex.: [gate RPi5 vs. Teensy](./docs/adr/0002-plataforma-rpi5-vs-teensy.md)). |
 | **POC (Proof of Concept)** | Versão reduzida que valida a arquitetura, sem compromisso de escala/acabamento final. |
 | **Monorepo** | Estrutura de repositório único com pastas separadas para firmware, frontend, infraestrutura/AWS, hardware/PCB e documentação. |

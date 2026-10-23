@@ -1,6 +1,6 @@
 # Banco de dados (MySQL)
 
-**Estado:** serviço provisionado, sem schema.
+**Estado:** serviço provisionado, sem schema implementado. Modelo decidido no [ADR 0004](../adr/0004-backend.md).
 
 ## O que existe
 
@@ -11,8 +11,12 @@
 
 A pasta `Banco de Dados/` do template do curso existe e está vazia — estado esperado.
 
+## Modelo decidido
+
+- `users`, `frame_history` (10 por usuário) e `favorite_frames` (teto de 50), as duas últimas ligadas a `users`.
+- Quadros guardam `rows`, `columns` e o array achatado em coluna JSON.
+- Migrations: `AutoMigrate` do GORM (só cria e adiciona colunas).
+
 ## A definir
 
-- Modelo de dados (o que é persistido: telemetria, padrões exibidos, configuração?).
-- Estratégia de migrations.
 - Política de retenção.

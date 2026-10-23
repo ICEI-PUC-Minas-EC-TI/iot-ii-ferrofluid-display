@@ -69,6 +69,6 @@ com o usuário preenchido.
 
 ## A definir
 
-- Protocolo e contrato com o backend (REST, WebSocket ou MQTT).
+- Adotar o contrato do [ADR 0004](../adr/0004-backend.md): `GET /display`, `{rows, columns, data}` no `sendFrame`, auth real, histórico e favoritos.
 - Deploy do frontend (Fase 7; Amplify é a intenção da timeline).
 - Dimensão real da matriz (tarefa `matriz_contagem`) e se o backend passa a informá-la.
