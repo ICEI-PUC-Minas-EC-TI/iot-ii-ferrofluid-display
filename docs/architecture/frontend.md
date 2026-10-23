@@ -29,7 +29,12 @@ com o usuário preenchido.
 - **Validação (`validation.ts`):** login só exige os dois campos preenchidos; cadastro exige todos,
   email com formato válido e confirmação igual à senha.
 - **Serviço:** `src/services/auth.ts` tem `login` e `signup` mockados com atraso, no mesmo molde do
-  `sendFrame`. Sem backend, não há autenticação real nem sessão persistida: recarregar volta ao login.
+  `sendFrame`. Sem backend, não há autenticação real.
+- **Manter conectado:** checkbox no login (desmarcada por padrão). Marcada, `session.ts` grava
+  `{ identifier }` em `localStorage` (`ferrofluid.session`) e o app abre direto no display; sem ela,
+  recarregar volta ao login. Sem token, isso é só uma flag sem valor de segurança; com o backend, o
+  módulo passa a guardar o token. O botão **Sair** fica em Configurações, limpa a sessão e volta ao
+  login com um fade simples.
 - **Transição:** `App` guarda `authenticated` (sem roteador) e usa `AnimatePresence mode="wait"`. O
   pane de login sobe (~0,7 s) até sair da tela e só então o display surge devagar (~1,6 s).
   `opacity` é animada no próprio `GlassSurface`/`TabBar` (`motionProps`), não num ancestral, para não
