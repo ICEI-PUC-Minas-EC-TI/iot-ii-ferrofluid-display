@@ -1,5 +1,6 @@
 import { motion } from "motion/react";
 import { type FormEvent, useState } from "react";
+import { Checkbox } from "../../components/Checkbox";
 import { TextField } from "../../components/TextField";
 import { login } from "../../services/auth";
 import { LINK_BUTTON, SUBMIT_BUTTON } from "./authStyles";
@@ -8,7 +9,7 @@ import { type FieldErrors, validateLogin } from "./validation";
 type LoginFormProps = {
 	initialIdentifier?: string;
 	notice?: string;
-	onAuthenticated: () => void;
+	onAuthenticated: (identifier: string, keepLoggedIn: boolean) => void;
 	onSwitchToSignup: () => void;
 };
 
@@ -25,6 +26,7 @@ export function LoginForm({
 	const [errors, setErrors] = useState<FieldErrors<"identifier" | "password">>(
 		{},
 	);
+	const [keepLoggedIn, setKeepLoggedIn] = useState(false);
 	const [status, setStatus] = useState<Status>("idle");
 
 	async function handleSubmit(event: FormEvent) {
@@ -36,7 +38,7 @@ export function LoginForm({
 		setStatus("submitting");
 		try {
 			await login(identifier.trim(), password);
-			onAuthenticated();
+			onAuthenticated(identifier.trim(), keepLoggedIn);
 		} catch {
 			setStatus("error");
 		}
@@ -66,6 +68,12 @@ export function LoginForm({
 				value={password}
 				onChange={(event) => setPassword(event.target.value)}
 				error={errors.password}
+			/>
+			<Checkbox
+				label="Manter conectado"
+				name="keepLoggedIn"
+				checked={keepLoggedIn}
+				onChange={(event) => setKeepLoggedIn(event.target.checked)}
 			/>
 			{status === "error" && (
 				<p role="alert" className="text-xs text-red-700">

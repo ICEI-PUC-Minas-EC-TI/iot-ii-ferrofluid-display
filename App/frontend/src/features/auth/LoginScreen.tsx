@@ -6,7 +6,7 @@ import { LoginForm } from "./LoginForm";
 import { SignupForm } from "./SignupForm";
 
 type LoginScreenProps = {
-	onAuthenticated: () => void;
+	onAuthenticated: (identifier: string, keepLoggedIn: boolean) => void;
 };
 
 type Mode = "login" | "signup";
@@ -23,7 +23,13 @@ export function LoginScreen({ onAuthenticated }: LoginScreenProps) {
 
 	return (
 		<main className="mx-auto flex min-h-screen w-full max-w-sm flex-col justify-center px-4 py-8">
-			<GlassSurface motionProps={{ exit: EXIT }}>
+			<GlassSurface
+				motionProps={{
+					initial: { opacity: 0 },
+					animate: { opacity: 1, transition: { duration: 0.5 } },
+					exit: EXIT,
+				}}
+			>
 				<div className="flex flex-col gap-6">
 					<header className="flex flex-col gap-1">
 						<h1 className="text-2xl font-semibold tracking-tight">

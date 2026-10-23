@@ -18,16 +18,19 @@ const TABS = [
 	{ id: "configuracoes", label: "Configurações" },
 ];
 
-/** O pane do display surge devagar, depois que o pane de login sai da tela. */
+/** O pane do display surge devagar, depois que o pane de login sai da tela, e some num fade ao sair. */
 function reveal(duration: number, delay = 0) {
 	return {
 		initial: { opacity: 0, y: 24 },
 		animate: { opacity: 1, y: 0 },
+		exit: { opacity: 0, transition: { duration: 0.3 } },
 		transition: { duration, delay, ease: "easeOut" as const },
 	};
 }
 
-export function DisplayScreen() {
+type DisplayScreenProps = { onLogout: () => void };
+
+export function DisplayScreen({ onLogout }: DisplayScreenProps) {
 	const [tab, setTab] = useState("controle");
 	const [settings, setSettings] = useState(loadSettings);
 	const [frame, dispatch] = useReducer(frameReducer, settings, (s) =>
@@ -71,7 +74,11 @@ export function DisplayScreen() {
 							onSend={() => send(frame, settings.rows, settings.cols)}
 						/>
 					) : (
-						<SettingsPanel settings={settings} onChange={handleSettings} />
+						<SettingsPanel
+							settings={settings}
+							onChange={handleSettings}
+							onLogout={onLogout}
+						/>
 					)}
 				</div>
 			</GlassSurface>
