@@ -69,6 +69,6 @@ com o usuário preenchido.
 
 ## A definir
 
-- Adotar o contrato do [ADR 0004](../adr/0004-backend.md): `GET /display`, `{rows, columns, data}` no `sendFrame`, auth real, histórico e favoritos.
+- Adotar o contrato do [ADR 0004](../adr/0004-backend.md): login, cadastro, `GET /display` e `{rows, columns, data}` no `sendFrame` seguem o [ADR 0005](../adr/0005-integracao-frontend-backend.md); histórico e favoritos ainda não têm interface.
 - Deploy do frontend (Fase 7; Amplify é a intenção da timeline).
 - Dimensão real da matriz (tarefa `matriz_contagem`) e se o backend passa a informá-la.

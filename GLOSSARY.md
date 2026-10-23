@@ -42,6 +42,7 @@ Termos de domínio do projeto Display de Ferrofluido. Este é o glossário que o
 | **Usuário** | Pessoa cadastrada que se autentica para enviar quadros. Identificada por email ou nome de usuário, ambos únicos. |
 | **Histórico** | Os últimos 10 quadros que um usuário enviou com sucesso ao display. Ao exceder 10, o mais antigo sai. |
 | **Favorito** | Quadro que o usuário salvou com um nome. É uma cópia independente: continua existindo mesmo depois de sair do histórico. |
+| **Sobrescrita de tamanho** | Opção do usuário de usar, no editor de quadros, uma grade de tamanho diferente do display real, depois de confirmar o aviso de possível incompatibilidade. Ver [ADR 0005](./docs/adr/0005-integracao-frontend-backend.md). |
 | **Gate (Fase de Validação)** | Ponto de decisão formal na timeline onde um resultado medido é comparado contra um critério pré-definido antes de travar design downstream (ex.: [gate RPi5 vs. Teensy](./docs/adr/0002-plataforma-rpi5-vs-teensy.md)). |
 | **POC (Proof of Concept)** | Versão reduzida que valida a arquitetura, sem compromisso de escala/acabamento final. |
 | **Monorepo** | Estrutura de repositório único com pastas separadas para firmware, frontend, infraestrutura/AWS, hardware/PCB e documentação. |
