@@ -1,7 +1,7 @@
 # Frontend
 
 **Estado:** implementado em `App/frontend/` (a pasta `App/` também guarda `App/backend/`), integrado ao backend (login, cadastro,
-tamanho do display e envio de quadro; histórico e favoritos ainda sem interface). Stack decidida no [ADR 0003](../adr/0003-stack-frontend.md).
+tamanho do display, envio de quadro e histórico; favoritos ainda sem interface). Stack decidida no [ADR 0003](../adr/0003-stack-frontend.md).
 
 ```bash
 cd App/frontend
@@ -41,6 +41,21 @@ com o usuário preenchido.
   `opacity` é animada no próprio `GlassSurface`/`TabBar` (`motionProps`), não num ancestral, para não
   perder a refração do `backdrop-filter`.
 
+## Histórico
+
+O botão **Histórico** (vidro, na lateral esquerda; no celular, no canto inferior) abre um
+**carrossel** sobre o display, com o fundo desfocado. Decisões no [ADR 0006](../adr/0006-carrossel-de-quadros.md).
+
+- **Cards:** cada quadro enviado vira uma imagem SVG (`features/display-control/frameSvg.ts`) com o
+  visual do display: mesmas células, gotas e filtro, e a luz em repouso. O carrossel é o
+  `CircularCarousel` do React Bits, copiado para `src/components/` e adaptado (animação de saída,
+  legenda só com o contador). `CarouselOverlay` cuida do portal, do blur e do ciclo de abrir e fechar.
+- **Abrir e fechar:** os cards sobem por baixo (`rise`) e, ao fechar, afundam. Esc e clique fora
+  fecham sem carregar. Com a lista vazia aparece "Nenhum quadro enviado ainda".
+- **Escolher um card** carrega o quadro no editor (ação `load`) e fecha; **não envia**. Se o tamanho
+  difere do atual, o `ConfirmModal` avisa antes e, ao confirmar, liga a sobrescrita de tamanho.
+- **Dados:** `useHistory` busca `GET /frames/history` a cada abertura e guarda as imagens por `id`.
+
 ## Stack
 
 | Camada | Escolha |
@@ -70,10 +85,10 @@ com o usuário preenchido.
 - **Redimensionar:** preserva a área comum ao quadro antigo e ao novo; o restante entra desligado.
 - **Envio:** `sendFrame(frame, rows, cols): Promise<void>` faz `POST /frames` com
   `{rows, columns, data}` (0/1 achatado); a UI tem estados de enviando, sucesso e erro.
-- **Organização:** por funcionalidade (`src/features/display-control/`, `src/features/settings/`).
+- **Organização:** por funcionalidade (`src/features/display-control/`, `src/features/settings/`, `src/features/history/`).
 
 ## A definir
 
-- Interface para histórico e favoritos (os endpoints já existem, [ADR 0004](../adr/0004-backend.md)).
+- Interface dos favoritos (os endpoints já existem, [ADR 0004](../adr/0004-backend.md)); reaproveita o `CarouselOverlay`, com giro para a direita.
 - Deploy do frontend (Fase 7; Amplify é a intenção da timeline).
 - Dimensão real da matriz (tarefa `matriz_contagem`).
