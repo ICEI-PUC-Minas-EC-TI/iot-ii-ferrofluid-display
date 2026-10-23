@@ -34,6 +34,7 @@ services:
       DISPLAY_ROWS: ${DISPLAY_ROWS}
       DISPLAY_COLS: ${DISPLAY_COLS}
       JWT_SECRET: ${JWT_SECRET}
+      CORS_ALLOWED_ORIGIN: ${CORS_ALLOWED_ORIGIN}
     volumes:
       - ./App/backend:/src
     ports:
