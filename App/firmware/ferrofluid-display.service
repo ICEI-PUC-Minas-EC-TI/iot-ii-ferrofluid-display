@@ -1,0 +1,19 @@
+# Serviço systemd do firmware no Raspberry Pi (ADR 0007).
+# Troque USUARIO pelo usuário do Pi (que precisa estar no grupo i2c) antes de instalar.
+# O token fica em /etc/ferrofluid-display.env (fora do git): DISPLAY_TOKEN=<mesmo valor do .env do backend>
+
+[Unit]
+Description=Display de ferrofluido (servidor HTTP do firmware)
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+User=USUARIO
+WorkingDirectory=/home/USUARIO/firmware
+EnvironmentFile=/etc/ferrofluid-display.env
+ExecStart=/usr/bin/python3 /home/USUARIO/firmware/servidor.py
+Restart=on-failure
+RestartSec=3
+
+[Install]
+WantedBy=multi-user.target
