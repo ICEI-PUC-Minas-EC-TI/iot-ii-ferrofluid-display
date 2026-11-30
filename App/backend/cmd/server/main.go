@@ -48,14 +48,14 @@ func run(logger *slog.Logger) error {
 	}
 	defer sqlDB.Close()
 
-	dims := display.Dimensions{Rows: cfg.Display.Rows, Columns: cfg.Display.Columns}
-	// Sink falso até o protocolo do firmware ser decidido (ADR 0002).
-	framesSvc := frames.NewService(display.NewLogSink(logger), dims, frames.NewGormHistoryRepository(db), logger)
+	// O display é o servidor HTTP do firmware no Raspberry Pi (ADR 0007).
+	disp := display.NewHTTPClient(cfg.Display.URL, cfg.Display.Token)
+	framesSvc := frames.NewService(disp, frames.NewGormHistoryRepository(db), logger)
 
 	tokens := auth.NewTokens([]byte(cfg.JWTSecret))
 	authSvc := auth.NewService(auth.NewGormRepository(db), tokens, time.Now)
 
-	favoritesSvc := favorites.NewService(favorites.NewGormRepository(db), framesSvc, dims)
+	favoritesSvc := favorites.NewService(favorites.NewGormRepository(db), framesSvc)
 
 	gin.SetMode(gin.ReleaseMode)
 	srv := &http.Server{
@@ -63,7 +63,7 @@ func run(logger *slog.Logger) error {
 		Handler: httpapi.NewRouter(logger, sqlDB, auth.Require(tokens, time.Now), httpapi.Routes{
 			Public: []httpapi.Registrar{auth.NewHandler(authSvc)},
 			Protected: []httpapi.Registrar{
-				display.NewHandler(dims),
+				display.NewHandler(disp, logger),
 				frames.NewHandler(framesSvc, logger),
 				favorites.NewHandler(favoritesSvc, logger),
 			},

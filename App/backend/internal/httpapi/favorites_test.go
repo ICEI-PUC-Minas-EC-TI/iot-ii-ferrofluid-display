@@ -77,15 +77,15 @@ func (m *memFavorites) Delete(_ context.Context, userID, id uint) error {
 	return favorites.ErrNotFound
 }
 
-func ambienteComFavoritos(sink *sinkFalso, dims display.Dimensions) ambiente {
+func ambienteComFavoritos(sink *sinkFalso) ambiente {
 	logger := slog.New(slog.NewJSONHandler(io.Discard, nil))
 	tokens := auth.NewTokens([]byte("segredo-de-teste-com-32-caracteres!"))
 	hist := &memHistory{entries: map[uint][]frames.HistoryEntry{}}
-	framesSvc := frames.NewService(sink, dims, hist, logger)
-	favSvc := favorites.NewService(&memFavorites{}, framesSvc, dims)
+	framesSvc := frames.NewService(sink, hist, logger)
+	favSvc := favorites.NewService(&memFavorites{}, framesSvc)
 	r := httpapi.NewRouter(logger, okPinger{}, auth.Require(tokens, time.Now), httpapi.Routes{
 		Protected: []httpapi.Registrar{
-			display.NewHandler(dims), frames.NewHandler(framesSvc, logger), favorites.NewHandler(favSvc, logger),
+			display.NewHandler(sink, logger), frames.NewHandler(framesSvc, logger), favorites.NewHandler(favSvc, logger),
 		},
 	})
 	return ambiente{r, tokens}
@@ -94,7 +94,7 @@ func ambienteComFavoritos(sink *sinkFalso, dims display.Dimensions) ambiente {
 const corpoFav = `{"name":"Coração","rows":2,"columns":3,"data":[0,1,0,1,1,0]}`
 
 func TestFavoritosExigemToken(t *testing.T) {
-	a := ambienteComFavoritos(&sinkFalso{}, display.Dimensions{Rows: 2, Columns: 3})
+	a := ambienteComFavoritos(&sinkFalso{})
 	for _, rota := range []struct{ method, path string }{
 		{http.MethodPost, "/api/v1/favorites"},
 		{http.MethodGet, "/api/v1/favorites"},
@@ -108,7 +108,7 @@ func TestFavoritosExigemToken(t *testing.T) {
 }
 
 func TestCriarEListarFavoritos(t *testing.T) {
-	a := ambienteComFavoritos(&sinkFalso{}, display.Dimensions{Rows: 2, Columns: 3})
+	a := ambienteComFavoritos(&sinkFalso{})
 
 	rec := a.chama(1, http.MethodPost, "/api/v1/favorites", corpoFav)
 	want := `{"id":1,"name":"Coração","rows":2,"columns":3,"data":[0,1,0,1,1,0],"createdAt":"2026-10-23T12:00:00Z"}`
@@ -136,12 +136,12 @@ func TestCriarFavoritoErros(t *testing.T) {
 		{"json malformado", `{"name":`, 400, "invalid_json"},
 		{"nome vazio", `{"name":" ","rows":2,"columns":3,"data":[0,0,0,0,0,0]}`, 422, "invalid_name"},
 		{"nome longo", `{"name":"` + strings.Repeat("a", 51) + `","rows":2,"columns":3,"data":[0,0,0,0,0,0]}`, 422, "invalid_name"},
-		{"dimensão diferente", `{"name":"x","rows":3,"columns":3,"data":[0,0,0,0,0,0,0,0,0]}`, 422, "dimensions_mismatch"},
+		{"tamanho incoerente", `{"name":"x","rows":3,"columns":3,"data":[0,0]}`, 422, "invalid_frame"},
 		{"valor inválido", `{"name":"x","rows":2,"columns":3,"data":[0,0,0,0,0,9]}`, 422, "invalid_frame"},
 	}
 	for _, c := range casos {
 		t.Run(c.nome, func(t *testing.T) {
-			a := ambienteComFavoritos(&sinkFalso{}, display.Dimensions{Rows: 2, Columns: 3})
+			a := ambienteComFavoritos(&sinkFalso{})
 			rec := a.chama(1, http.MethodPost, "/api/v1/favorites", c.body)
 			if rec.Code != c.status || !strings.Contains(rec.Body.String(), `"code":"`+c.code+`"`) {
 				t.Errorf("status=%d corpo=%s", rec.Code, rec.Body)
@@ -151,7 +151,7 @@ func TestCriarFavoritoErros(t *testing.T) {
 }
 
 func TestLimiteDeFavoritos(t *testing.T) {
-	a := ambienteComFavoritos(&sinkFalso{}, display.Dimensions{Rows: 2, Columns: 3})
+	a := ambienteComFavoritos(&sinkFalso{})
 	for i := 0; i < favorites.FavoritesLimit; i++ {
 		if rec := a.chama(1, http.MethodPost, "/api/v1/favorites", corpoFav); rec.Code != 201 {
 			t.Fatalf("favorito %d: status = %d", i+1, rec.Code)
@@ -168,7 +168,7 @@ func TestLimiteDeFavoritos(t *testing.T) {
 
 func TestEnviarFavoritoVaiParaODisplayEParaOHistorico(t *testing.T) {
 	sink := &sinkFalso{}
-	a := ambienteComFavoritos(sink, display.Dimensions{Rows: 2, Columns: 3})
+	a := ambienteComFavoritos(sink)
 	a.chama(1, http.MethodPost, "/api/v1/favorites", corpoFav)
 
 	if rec := a.chama(1, http.MethodPost, "/api/v1/favorites/1/send", ""); rec.Code != 204 {
@@ -183,18 +183,17 @@ func TestEnviarFavoritoVaiParaODisplayEParaOHistorico(t *testing.T) {
 }
 
 func TestEnviarFavoritoComDimensaoAntiga(t *testing.T) {
-	sink := &sinkFalso{}
+	antigas := display.Dimensions{Rows: 2, Columns: 3}
+	sink := &sinkFalso{dims: display.Dimensions{Rows: 4, Columns: 4}} // o display agora é 4x4
 	logger := slog.New(slog.NewJSONHandler(io.Discard, nil))
 	tokens := auth.NewTokens([]byte("segredo-de-teste-com-32-caracteres!"))
 	repo := &memFavorites{}
-	antigas := display.Dimensions{Rows: 2, Columns: 3}
-	atuais := display.Dimensions{Rows: 4, Columns: 4}
 	// favorito criado quando o display ainda era 2x3
 	_, _ = repo.Create(context.Background(), 1, "antigo", display.Frame{Rows: antigas.Rows, Columns: antigas.Columns, Data: []int{0, 1, 0, 1, 1, 0}})
 
-	framesSvc := frames.NewService(sink, atuais, &memHistory{entries: map[uint][]frames.HistoryEntry{}}, logger)
+	framesSvc := frames.NewService(sink, &memHistory{entries: map[uint][]frames.HistoryEntry{}}, logger)
 	r := httpapi.NewRouter(logger, okPinger{}, auth.Require(tokens, time.Now), httpapi.Routes{
-		Protected: []httpapi.Registrar{favorites.NewHandler(favorites.NewService(repo, framesSvc, atuais), logger)},
+		Protected: []httpapi.Registrar{favorites.NewHandler(favorites.NewService(repo, framesSvc), logger)},
 	})
 	a := ambiente{r, tokens}
 
@@ -211,7 +210,7 @@ func TestEnviarFavoritoComDimensaoAntiga(t *testing.T) {
 }
 
 func TestFavoritoAlheioOuInexistente(t *testing.T) {
-	a := ambienteComFavoritos(&sinkFalso{}, display.Dimensions{Rows: 2, Columns: 3})
+	a := ambienteComFavoritos(&sinkFalso{})
 	a.chama(1, http.MethodPost, "/api/v1/favorites", corpoFav)
 
 	for _, rota := range []struct {

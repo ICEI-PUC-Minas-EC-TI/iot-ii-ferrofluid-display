@@ -10,8 +10,6 @@ import (
 	"ferrofluid-display/backend/internal/display"
 )
 
-var dims = display.Dimensions{Rows: 1, Columns: 2}
-
 type memRepo struct {
 	mu    sync.Mutex
 	items []Favorite
@@ -79,7 +77,7 @@ func (s *fakeSender) Send(_ context.Context, userID uint, f display.Frame) error
 
 func novo() (*Service, *memRepo, *fakeSender) {
 	repo, sender := &memRepo{}, &fakeSender{}
-	return NewService(repo, sender, dims), repo, sender
+	return NewService(repo, sender), repo, sender
 }
 
 func quadro() display.Frame { return display.Frame{Rows: 1, Columns: 2, Data: []int{1, 0}} }
@@ -118,7 +116,7 @@ func TestCreateValidaQuadro(t *testing.T) {
 		f    display.Frame
 		code string
 	}{
-		"dimensão diferente": {display.Frame{Rows: 2, Columns: 2, Data: []int{0, 0, 0, 0}}, display.CodeDimensionsMismatch},
+		"tamanho incoerente": {display.Frame{Rows: 2, Columns: 2, Data: []int{0, 0}}, display.CodeInvalidFrame},
 		"valor inválido":     {display.Frame{Rows: 1, Columns: 2, Data: []int{0, 3}}, display.CodeInvalidFrame},
 	}
 	for nome, c := range casos {
@@ -133,6 +131,16 @@ func TestCreateValidaQuadro(t *testing.T) {
 				t.Error("nada deveria ser gravado")
 			}
 		})
+	}
+}
+
+func TestCreateNaoConfereDimensao(t *testing.T) {
+	svc, repo, sender := novo()
+	if _, err := svc.Create(context.Background(), 1, "grande", display.Frame{Rows: 2, Columns: 2, Data: []int{0, 1, 1, 0}}); err != nil {
+		t.Fatalf("salvar não deveria depender do display: %v", err)
+	}
+	if len(repo.items) != 1 || len(sender.calls) != 0 {
+		t.Errorf("itens = %d, envios = %d", len(repo.items), len(sender.calls))
 	}
 }
 

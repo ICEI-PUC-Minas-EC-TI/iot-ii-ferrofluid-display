@@ -30,14 +30,34 @@ type okPinger struct{}
 
 func (okPinger) PingContext(context.Context) error { return nil }
 
+// sinkFalso imita o firmware: tem dimensões (2x3 se não informadas), recusa quadro de outro
+// tamanho e, com err, finge estar fora do ar.
 type sinkFalso struct {
 	err      error
+	dims     display.Dimensions
 	recebido []display.Frame
 }
 
+func (s *sinkFalso) dimensoes() display.Dimensions {
+	if s.dims == (display.Dimensions{}) {
+		return display.Dimensions{Rows: 2, Columns: 3}
+	}
+	return s.dims
+}
+
+func (s *sinkFalso) Dimensions(context.Context) (display.Dimensions, error) {
+	return s.dimensoes(), s.err
+}
+
 func (s *sinkFalso) Send(_ context.Context, f display.Frame) error {
+	if s.err != nil {
+		return s.err
+	}
+	if d := s.dimensoes(); f.Rows != d.Rows || f.Columns != d.Columns {
+		return &display.ValidationError{Code: display.CodeDimensionsMismatch, Message: "dimensão diferente"}
+	}
 	s.recebido = append(s.recebido, f)
-	return s.err
+	return nil
 }
 
 type memHistory struct {
@@ -74,13 +94,12 @@ type ambiente struct {
 }
 
 func novoAmbiente(sink *sinkFalso) ambiente {
-	dims := display.Dimensions{Rows: 2, Columns: 3}
 	logger := slog.New(slog.NewJSONHandler(io.Discard, nil))
 	tokens := auth.NewTokens([]byte("segredo-de-teste-com-32-caracteres!"))
 	hist := &memHistory{entries: map[uint][]frames.HistoryEntry{}}
-	svc := frames.NewService(sink, dims, hist, logger)
+	svc := frames.NewService(sink, hist, logger)
 	r := httpapi.NewRouter(logger, okPinger{}, auth.Require(tokens, time.Now), httpapi.Routes{
-		Protected: []httpapi.Registrar{display.NewHandler(dims), frames.NewHandler(svc, logger)},
+		Protected: []httpapi.Registrar{display.NewHandler(sink, logger), frames.NewHandler(svc, logger)},
 	})
 	return ambiente{r, tokens}
 }
@@ -104,6 +123,16 @@ func TestGetDisplay(t *testing.T) {
 	}
 	if got := rec.Body.String(); got != `{"rows":2,"columns":3}` {
 		t.Errorf("corpo = %s", got)
+	}
+}
+
+func TestGetDisplayIndisponivel(t *testing.T) {
+	rec := novoAmbiente(&sinkFalso{err: errors.New("segredo interno")}).chama(1, http.MethodGet, "/api/v1/display", "")
+	if rec.Code != http.StatusBadGateway || !strings.Contains(rec.Body.String(), `"display_unavailable"`) {
+		t.Fatalf("status = %d, corpo = %s", rec.Code, rec.Body)
+	}
+	if strings.Contains(rec.Body.String(), "segredo") {
+		t.Errorf("o detalhe do erro vazou: %s", rec.Body)
 	}
 }
 

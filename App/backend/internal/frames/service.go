@@ -11,21 +11,20 @@ import (
 
 type Service struct {
 	sink    display.Sink
-	dims    display.Dimensions
 	history HistoryRepository
 	logger  *slog.Logger
 	mu      sync.Mutex
 }
 
-func NewService(sink display.Sink, dims display.Dimensions, history HistoryRepository, logger *slog.Logger) *Service {
-	return &Service{sink: sink, dims: dims, history: history, logger: logger}
+func NewService(sink display.Sink, history HistoryRepository, logger *slog.Logger) *Service {
+	return &Service{sink: sink, history: history, logger: logger}
 }
 
-// Send valida o quadro e o entrega ao display. Há um só display físico, então os envios
+// Send valida a forma do quadro e o entrega ao display, que confere as dimensões. Há um só display físico, então os envios
 // são serializados e o último a chegar vence. Só um envio aceito entra no histórico, e uma
 // falha ao gravá-lo é registrada no log sem desfazer o envio.
 func (s *Service) Send(ctx context.Context, userID uint, f display.Frame) error {
-	if err := f.Validate(s.dims); err != nil {
+	if err := f.Validate(); err != nil {
 		return err
 	}
 	s.mu.Lock()

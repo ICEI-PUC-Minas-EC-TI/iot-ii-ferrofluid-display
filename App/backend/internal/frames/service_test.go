@@ -13,8 +13,6 @@ import (
 	"ferrofluid-display/backend/internal/display"
 )
 
-var dims = display.Dimensions{Rows: 1, Columns: 2}
-
 type fakeSink struct {
 	mu       sync.Mutex
 	recebido []display.Frame
@@ -74,7 +72,7 @@ func (m *memHistory) Clear(_ context.Context, userID uint) error {
 }
 
 func novoService(sink display.Sink, hist HistoryRepository) *Service {
-	return NewService(sink, dims, hist, slog.New(slog.NewJSONHandler(io.Discard, nil)))
+	return NewService(sink, hist, slog.New(slog.NewJSONHandler(io.Discard, nil)))
 }
 
 func quadroValido() display.Frame { return display.Frame{Rows: 1, Columns: 2, Data: []int{1, 0}} }

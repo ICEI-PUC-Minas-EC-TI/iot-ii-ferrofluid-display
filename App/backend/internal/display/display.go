@@ -46,14 +46,11 @@ type ValidationError struct {
 
 func (e *ValidationError) Error() string { return e.Message }
 
-// Validate confere primeiro a dimensão contra a do display e depois o conteúdo,
-// e devolve só o primeiro erro.
-func (f Frame) Validate(d Dimensions) error {
-	if f.Rows != d.Rows || f.Columns != d.Columns {
-		return &ValidationError{
-			Code:    CodeDimensionsMismatch,
-			Message: fmt.Sprintf("o display tem %d linhas e %d colunas, o quadro tem %d e %d", d.Rows, d.Columns, f.Rows, f.Columns),
-		}
+// Validate confere só a forma do quadro (tamanho coerente e valores 0/1) e devolve o primeiro
+// erro. A dimensão é conferida pelo próprio display, que é quem a conhece (ADR 0007).
+func (f Frame) Validate() error {
+	if f.Rows <= 0 || f.Columns <= 0 {
+		return &ValidationError{Code: CodeInvalidFrame, Message: "rows e columns devem ser positivos"}
 	}
 	if len(f.Data) != f.Rows*f.Columns {
 		return &ValidationError{
