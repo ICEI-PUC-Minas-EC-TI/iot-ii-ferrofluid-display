@@ -19,16 +19,15 @@ Este arquivo é só o mapa. O detalhe de cada área vive no seu próprio documen
 
 **Frontend ↔ backend:** HTTP/REST em JSON sob `/api/v1` ([ADR 0004](../adr/0004-backend.md)).
 
-**Firmware ↔ backend: a definir.** O protocolo (MQTT é citado no [glossário](../../GLOSSARY.md)
-como técnica possível, mas não foi decidido) ainda não existe; o backend o isola atrás de uma interface.
-Quando forem decididos, registre em ADR e descreva aqui em poucas linhas.
+**Backend → firmware:** HTTP na rede local, com o backend chamando o servidor HTTP do Pi
+(`GET /dimensions`, `POST /frame`, token compartilhado). O firmware é a fonte da verdade das dimensões.
+Decidido, a implementar ([ADR 0007](../adr/0007-protocolo-backend-firmware.md)).
 
 ## Monorepo
 
 O repositório é um monorepo. As pastas `App/`, `Codigo/`, `Banco de Dados/`, `Documentacao/`,
 `Manual/` e `Apresentacao/` vêm do template do curso (IoT II, PUC Minas). O código de software vive
-em `App/`: `App/backend/` (Go) e `App/frontend/` (React). Onde o firmware vai viver **ainda não foi
-decidido**.
+em `App/`: `App/backend/` (Go) e `App/frontend/` (React). O firmware vive em `App/firmware/` (Python).
 
 ## Regra de manutenção
 

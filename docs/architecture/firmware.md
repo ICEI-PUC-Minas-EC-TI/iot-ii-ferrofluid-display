@@ -29,10 +29,15 @@ sudo apt install -y python3-smbus2             # no Pi
 cd ~/firmware && python3 matriz_interativa.py
 ```
 
+## Decidido (a implementar): firmware final
+
+[ADR 0007](../adr/0007-protocolo-backend-firmware.md): Python, serviço `systemd`, servidor HTTP da biblioteca
+padrão na porta 8000 (`GET /dimensions`, `POST /frame`, token `Bearer`). Guarda as dimensões e o mapeamento
+índice → módulo PCA9685/canal; liga com tudo desligado; tem modo `--simular` (sem I2C) para desenvolver sem
+o Pi.
+
 ## A definir
 
 - Toolchain e build.
 - Estrutura de módulos (acionamento, sensores de corrente/temperatura, comunicação).
-- Protocolo com o backend.
-- Estratégia de atualização (o glossário cita OTA como `git pull` + restart de serviço `systemd`,
-  o que pressupõe a rota Raspberry Pi).
+- Estratégia de atualização (o glossário cita OTA como `git pull` + restart de serviço `systemd`).

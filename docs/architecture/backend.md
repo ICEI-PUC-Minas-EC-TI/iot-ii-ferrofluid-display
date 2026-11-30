@@ -54,8 +54,13 @@ quadros, auth, histórico e favoritos).
 - Endpoints, regras de histórico e favoritos, pacotes em `internal/`, formato de erro, logs, testes
   e ordem das 5 fatias: ver o ADR.
 
+## Decidido (a implementar): protocolo com o firmware
+
+[ADR 0007](../adr/0007-protocolo-backend-firmware.md): o `LogSink` dá lugar a um `Sink` HTTP que chama o Pi
+(`DISPLAY_URL`, `DISPLAY_TOKEN`, timeout de 2 s). `DISPLAY_ROWS`/`DISPLAY_COLS` saem: `GET /display`
+consulta o Pi na hora, e o `422 dimensions_mismatch` passa a vir do Pi. Qualquer outra falha do Pi vira
+`502 display_unavailable`.
+
 ## A definir
 
-- Protocolo backend→firmware (o display fica atrás de `DisplaySink`, com fake por enquanto;
-  [ADR 0002](../adr/0002-plataforma-rpi5-vs-teensy.md)).
 - Prazos dos tokens, CI, deploy.
