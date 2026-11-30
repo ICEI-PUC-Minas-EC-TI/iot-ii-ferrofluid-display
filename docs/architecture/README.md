@@ -21,7 +21,7 @@ Este arquivo é só o mapa. O detalhe de cada área vive no seu próprio documen
 
 **Backend → firmware:** HTTP na rede local, com o backend chamando o servidor HTTP do Pi
 (`GET /dimensions`, `POST /frame`, token compartilhado). O firmware é a fonte da verdade das dimensões.
-Decidido, a implementar ([ADR 0007](../adr/0007-protocolo-backend-firmware.md)).
+Implementado; falta validar no Pi ([ADR 0007](../adr/0007-protocolo-backend-firmware.md)).
 
 ## Monorepo
 

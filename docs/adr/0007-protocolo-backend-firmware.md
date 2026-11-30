@@ -1,6 +1,6 @@
 # 0007 — Protocolo backend → firmware: HTTP, com o backend chamando o Pi
 
-- **Status:** Aceito; a implementar
+- **Status:** Aceito; implementado (falta validar no Pi com o backend)
 - **Fase da timeline:** Fase 8 — Integração
 - **Depende de:** [ADR 0001](./0001-driver-eletroima-i2c-vs-spi.md), [ADR 0002](./0002-plataforma-rpi5-vs-teensy.md), [ADR 0004](./0004-backend.md)
 
@@ -40,6 +40,9 @@ Decidido em 2026-11-30 via `/grill-with-docs`.
   `GET /api/v1/display` consulta o Pi na hora, sem cache.
 - **Validação em `POST /api/v1/frames`:** o backend confere só `0`/`1` e `len(data) == rows × columns`; o Pi
   confere as dimensões, e o `422` dele é repassado com o mesmo código.
+- **Favoritos:** `POST /api/v1/favorites` valida só a forma do quadro, sem consultar o Pi; salvar não depende
+  do display estar ligado. Dimensão divergente aparece como `422` no envio do favorito (decidido em
+  2026-11-30, no plano de implementação).
 - **Falhas:** timeout de 2 s. Timeout, conexão recusada, `401`, `5xx` ou resposta inválida do Pi →
   `502 display_unavailable`, com o detalhe só no log. Só o `204` do Pi conta como enviado com sucesso (entra
   no histórico).
