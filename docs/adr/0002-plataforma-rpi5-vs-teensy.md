@@ -1,6 +1,6 @@
 # 0002 — Plataforma de controle: Raspberry Pi 5 vs. Teensy 4.0
 
-- **Status:** Gate de validação pendente — RPi5 é a opção principal em avaliação, Teensy 4.0 é o fallback condicional
+- **Status:** Aceito — Raspberry Pi 5, em 2026-11-30, sem executar o gate de validação
 - **Fase da timeline:** Fase 0 (definição do critério, `criterio_rpi_teensy`) e Fase 2 — Validação/Gate (`compra_rpi`, `fw_poc_intensidade`, `fw_medir_timing`, `gate_rpi_teensy`)
 - **Decide:** qual hardware roda o firmware de controle principal do display
 - **Depende de:** [ADR 0001](./0001-driver-eletroima-i2c-vs-spi.md) (rota de driver escolhida)
@@ -31,6 +31,20 @@ Em vez de decidir entre as duas plataformas por análise teórica, o projeto tra
 ## Status atual
 
 **Pendente.** O critério (`criterio_rpi_teensy`) só pode ser fechado depois da decisão de driver ([ADR 0001](./0001-driver-eletroima-i2c-vs-spi.md), hoje em aberto), e o teste em si (`fw_medir_timing`) só roda depois que o RPi5 for comprado e o PoC de intensidade implementado. Nenhuma medição foi feita ainda.
+
+## Decisão final
+
+**Raspberry Pi 5**, decidido em 2026-11-30, **sem executar o gate** (`criterio_rpi_teensy`,
+`fw_medir_timing`, `gate_rpi_teensy`).
+
+Motivos:
+- Prazo: não há mais tempo para comprar um Teensy 4.0, então o fallback deixou de ser uma opção real.
+- Com a rota I2C ([ADR 0001](./0001-driver-eletroima-i2c-vs-spi.md)), o PWM é gerado pelo PCA9685, e o
+  jitter do Linux, que motivava o gate, deixa de afetar a intensidade.
+- O RPi5 já controlou o protótipo 1×5 por I2C.
+
+Nenhuma medição de timing ou de latência do barramento foi feita. Na rota I2C, a pergunta equivalente,
+ainda em aberto, é quantos quadros por segundo o barramento sustenta com a matriz final.
 
 ## Consequências / dependências
 

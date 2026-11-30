@@ -6,8 +6,8 @@ Esta pasta é a fonte de verdade sobre **o que existe e o que foi decidido** no 
 
 - [`architecture/`](./architecture/README.md) — arquitetura por área: [firmware](./architecture/firmware.md), [backend](./architecture/backend.md), [frontend](./architecture/frontend.md), [banco de dados](./architecture/database.md), [infra](./architecture/infra.md). O README da pasta é o mapa de como as áreas se falam.
 - [`adr/`](./adr) — Architecture Decision Records (ADRs). Cada decisão técnica relevante tem um arquivo próprio, com contexto, alternativas, decisão e status. Uma decisão que muda **não edita o ADR antigo** — cria um novo ADR que a substitui e referencia o anterior. Isso preserva o histórico de raciocínio. Novo ADR parte de [`_template.md`](./adr/_template.md).
-  - [`0001-driver-eletroima-i2c-vs-spi.md`](./adr/0001-driver-eletroima-i2c-vs-spi.md) — **Em aberto.** Rota SPI (TPIC6B595) vs. rota I2C (PCA9685+ULN2803) para os drivers dos eletroímãs.
-  - [`0002-plataforma-rpi5-vs-teensy.md`](./adr/0002-plataforma-rpi5-vs-teensy.md) — **Gate pendente.** Raspberry Pi 5 vs. Teensy 4.0 como controlador principal.
+  - [`0001-driver-eletroima-i2c-vs-spi.md`](./adr/0001-driver-eletroima-i2c-vs-spi.md) — **Aceito: rota I2C.** Rota SPI (TPIC6B595) vs. rota I2C (PCA9685+ULN2803) para os drivers dos eletroímãs.
+  - [`0002-plataforma-rpi5-vs-teensy.md`](./adr/0002-plataforma-rpi5-vs-teensy.md) — **Aceito: Raspberry Pi 5** (sem gate). Raspberry Pi 5 vs. Teensy 4.0 como controlador principal.
 - [`../GLOSSARY.md`](../GLOSSARY.md) — termos de domínio (hardware, protocolos, referências de projeto), na raiz porque é o arquivo que o `/grill-with-docs` lê e atualiza.
 - [`project/timeline.md`](./project/timeline.md) — as 10 fases e ~98 tarefas do projeto, com o racional de cada fase.
 - [`project/jira.md`](./project/jira.md) — como o board Jira (projeto `KAN`) espelha essa timeline: epics, campos nativos usados no lugar de custom fields, e links de dependência.

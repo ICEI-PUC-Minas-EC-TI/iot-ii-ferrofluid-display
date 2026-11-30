@@ -1,6 +1,6 @@
 # 0001 — Driver dos eletroímãs: rota SPI vs. rota I2C
 
-- **Status:** Em aberto (reaberta) — não decidido
+- **Status:** Aceito — rota I2C (PCA9685 + ULN2803), em 2026-11-30
 - **Fase da timeline:** Fase 1 — Decisão de Driver (tarefas `driver_pesquisa_spi`, `driver_pesquisa_i2c`, `driver_pesquisa_fornecedores`, `driver_prototype_compra`, `driver_decisao`)
 - **Decide:** que arquitetura de driver controla os ~90–120 eletroímãs da matriz
 
@@ -64,6 +64,23 @@ Além disso, a pesquisa de fornecedores (`driver_pesquisa_fornecedores`) e a com
 ## Status atual
 
 **Em aberto.** Confirmado explicitamente em 2026-09-28: a decisão ainda não foi tomada. O slide 11 do deck de apresentação segue desatualizado (mostra SPI/TPIC6B595 como "escolhida") e **não deve ser editado unilateralmente** — a atualização do deck é uma tarefa própria da Fase 9 (`doc_slides_update`), a ser feita só depois que a decisão real for tomada.
+
+## Decisão final
+
+**Rota I2C (Opção A — PCA9685 + ULN2803)**, decidida em 2026-11-30.
+
+Base da escolha:
+- Protótipo de bancada na protoboard: Raspberry Pi 5 → módulo PCA9685 → ULN2803A → linha 1×5 de
+  eletroímãs de 12 V. Os 5 eletroímãs ligaram e desligaram em qualquer padrão, comandados por I2C
+  (script em [`App/firmware/`](../../App/firmware/), ver [firmware](../architecture/firmware.md)).
+- PWM gerado em hardware pelo PCA9685: elimina o risco de jitter do BCM por software, que pesava contra o
+  Raspberry Pi 5 ([ADR 0002](./0002-plataforma-rpi5-vs-teensy.md)).
+- O PCA9685 existe em módulo pronto, o que torna a montagem viável sem PCB.
+
+Pendente de medição: a corrente real por eletroímã (a premissa de ~200 mA nunca foi medida) e o
+aquecimento do ULN2803 com 8 canais ligados. A rota SPI não foi prototipada.
+
+Na seção "Status atual" acima, o texto de 2026-09-28 fica como histórico.
 
 ## Consequências / dependências
 

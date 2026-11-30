@@ -65,9 +65,7 @@ vale para o escopo acordado, não para decisões novas que surjam fora dele.
 
 Decisão técnica relevante é tomada via [`/grill-with-docs`](../docs/workflow/grill-with-docs.md) e
 registrada em [`docs/adr/`](../docs/adr). Se o usuário pedir para implementar algo que depende de
-um ADR **em aberto** (hoje: [0001](../docs/adr/0001-driver-eletroima-i2c-vs-spi.md) e
-[0002](../docs/adr/0002-plataforma-rpi5-vs-teensy.md)), avise e sugira o grill antes de escrever
-código — não escolha a alternativa por conta própria.
+um ADR **em aberto** ou de uma decisão ainda não registrada em ADR, avise e sugira o grill antes de escrever código — não escolha a alternativa por conta própria.
 
 ### Docs como fonte única de verdade
 
