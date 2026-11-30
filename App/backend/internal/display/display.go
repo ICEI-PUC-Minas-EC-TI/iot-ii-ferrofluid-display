@@ -3,6 +3,7 @@ package display
 
 import (
 	"context"
+	"errors"
 	"fmt"
 )
 
@@ -23,10 +24,20 @@ type Frame struct {
 	Data    []int `json:"data"`
 }
 
-// Sink entrega um quadro ao display. A implementação real depende do firmware (ADR 0002).
+// Sink entrega um quadro ao display.
 type Sink interface {
 	Send(ctx context.Context, f Frame) error
 }
+
+// Display é o display físico: informa as próprias dimensões e recebe quadros (ADR 0007).
+type Display interface {
+	Sink
+	Dimensions(ctx context.Context) (Dimensions, error)
+}
+
+// ErrUnavailable indica que o display não respondeu como esperado (timeout, conexão, token,
+// erro interno ou resposta inválida). Vira 502 display_unavailable na API.
+var ErrUnavailable = errors.New("display indisponível")
 
 type ValidationError struct {
 	Code    string
