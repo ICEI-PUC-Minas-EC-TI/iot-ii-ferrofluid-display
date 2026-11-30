@@ -9,9 +9,29 @@
 - **Plataforma de controle** — Raspberry Pi 5 vs. Teensy 4.0, via gate de jitter.
   [ADR 0002](../adr/0002-plataforma-rpi5-vs-teensy.md).
 
+## Onde o código mora
+
+`App/firmware/`.
+
+## Protótipo da rota I2C
+
+Script em Python (`smbus2`) que testa a rota I2C do ADR 0001 no Raspberry Pi 5, com uma linha 1×5
+de eletroímãs na protoboard. É teste de bancada, não o firmware final.
+
+- `pca9685.py` — driver mínimo do PCA9685 (registradores direto, PWM a 1 kHz).
+- `matriz_interativa.py` — modo interativo: padrão `10110`, intensidade `3 50`, `off`, `q`. Ao sair, desliga
+  todas as bobinas.
+
+Para rodar no Pi:
+
+```bash
+scp -r App/firmware <usuario>@<host>.local:~/  # do computador
+sudo apt install -y python3-smbus2             # no Pi
+cd ~/firmware && python3 matriz_interativa.py
+```
+
 ## A definir
 
-- Onde o código mora no monorepo.
 - Toolchain e build.
 - Estrutura de módulos (acionamento, sensores de corrente/temperatura, comunicação).
 - Protocolo com o backend.
