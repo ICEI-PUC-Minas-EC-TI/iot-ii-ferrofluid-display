@@ -31,10 +31,13 @@ services:
       MYSQL_DATABASE: ${MYSQL_DATABASE}
       MYSQL_USER: ${MYSQL_USER}
       MYSQL_PASSWORD: ${MYSQL_PASSWORD}
-      DISPLAY_ROWS: ${DISPLAY_ROWS}
-      DISPLAY_COLS: ${DISPLAY_COLS}
+      DISPLAY_URL: ${DISPLAY_URL}
+      DISPLAY_TOKEN: ${DISPLAY_TOKEN}
       JWT_SECRET: ${JWT_SECRET}
       CORS_ALLOWED_ORIGIN: ${CORS_ALLOWED_ORIGIN}
+    # No Linux, permite alcançar o firmware em modo simulação rodando no host (ADR 0007).
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
     volumes:
       - ./App/backend:/src
     ports:
