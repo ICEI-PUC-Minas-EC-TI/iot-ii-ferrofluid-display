@@ -69,7 +69,7 @@ export function Modal({
 						aria-labelledby={titleId}
 						className="relative w-full max-w-sm"
 					>
-						<GlassSurface backgroundOpacity={0.6}>
+						<GlassSurface backgroundOpacity={0.1}>
 							<div className="flex flex-col gap-4">
 								<h2
 									id={titleId}
