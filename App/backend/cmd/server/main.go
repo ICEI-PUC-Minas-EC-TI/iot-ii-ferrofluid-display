@@ -12,6 +12,7 @@ import (
 
 	"github.com/gin-gonic/gin"
 
+	"ferrofluid-display/backend/internal/animations"
 	"ferrofluid-display/backend/internal/auth"
 	"ferrofluid-display/backend/internal/config"
 	"ferrofluid-display/backend/internal/database"
@@ -52,6 +53,8 @@ func run(logger *slog.Logger) error {
 	disp := display.NewHTTPClient(cfg.Display.URL, cfg.Display.Token)
 	framesSvc := frames.NewService(disp, frames.NewGormHistoryRepository(db), logger)
 
+	animationsSvc := animations.NewService(disp, logger)
+
 	tokens := auth.NewTokens([]byte(cfg.JWTSecret))
 	authSvc := auth.NewService(auth.NewGormRepository(db), tokens, time.Now)
 
@@ -65,6 +68,7 @@ func run(logger *slog.Logger) error {
 			Protected: []httpapi.Registrar{
 				display.NewHandler(disp, logger),
 				frames.NewHandler(framesSvc, logger),
+				animations.NewHandler(animationsSvc, logger),
 				favorites.NewHandler(favoritesSvc, logger),
 			},
 			CORSOrigin: cfg.CORSAllowedOrigin,
