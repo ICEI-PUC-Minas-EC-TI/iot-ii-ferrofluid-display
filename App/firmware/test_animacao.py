@@ -20,6 +20,18 @@ def dados(estados):
     return [1 if ligado else 0 for _, ligado in estados]
 
 
+class SaidaQueFalhaNaSegunda(SaidaFalsa):
+    def __init__(self):
+        super().__init__()
+        self.chamadas = 0
+
+    def aplicar(self, estados):
+        self.chamadas += 1
+        if self.chamadas == 2:
+            raise RuntimeError("falha simulada")
+        super().aplicar(estados)
+
+
 class TestValidar(unittest.TestCase):
     def setUp(self):
         self.display = Display(CONFIG, SaidaFalsa())
@@ -142,6 +154,39 @@ class TestReprodutor(unittest.TestCase):
         with self.assertRaises(ErroQuadro):
             self.reprodutor.iniciar(animacao(repeat=0))
         self.assertTrue(self.reprodutor._thread.is_alive())
+
+    def test_sem_repeat_apaga_a_animacao_anterior_ao_ser_substituida(self):
+        self.reprodutor.iniciar(animacao(frames=[A], frame_ms=20, repeat=None))
+        self.esperar_quadros(1)
+        sem_repeat = animacao(frames=[B], frame_ms=10)
+        del sem_repeat["repeat"]
+        self.reprodutor.iniciar(sem_repeat)
+        self.esperar_fim()
+        self.assertFalse(self.reprodutor._thread.is_alive())
+        self.assertEqual(dados(self.saida.aplicados[-1]), ZERO)
+
+    def test_repeat_ausente_equivale_a_nulo(self):
+        sem_repeat = animacao(frame_ms=10)
+        del sem_repeat["repeat"]
+        inicio = time.monotonic()
+        self.reprodutor.iniciar(sem_repeat)
+        self.esperar_fim()
+        duracao = (time.monotonic() - inicio) * 1000
+        self.assertGreaterEqual(duracao, LIMITE_MS * 0.9)
+        self.assertLess(duracao, LIMITE_MS + 400)
+        self.assertEqual(dados(self.saida.aplicados[-1]), ZERO)
+        self.assertGreater(len(self.saida.aplicados), 3)
+
+    def test_excecao_ao_tocar_ainda_tenta_apagar(self):
+        saida = SaidaQueFalhaNaSegunda()
+        reprodutor = Reprodutor(Display(CONFIG, saida), frame_ms_min=FRAME_MS_MIN, limite_total_ms=LIMITE_MS)
+        self.addCleanup(reprodutor.cancelar)
+        with self.assertLogs("animacao", level="ERROR"):
+            reprodutor.iniciar(animacao(frame_ms=10, repeat=1))
+            reprodutor._thread.join(3)
+        self.assertFalse(reprodutor._thread.is_alive())
+        self.assertEqual(saida.chamadas, 3)  # A, B (falha), tentativa de apagar
+        self.assertEqual(dados(saida.aplicados[-1]), ZERO)
 
 
 if __name__ == "__main__":

@@ -74,12 +74,12 @@ class Reprodutor:
 
     def _tocar(self, animacao, parar):
         linhas, colunas = animacao["rows"], animacao["columns"]
-        quadros, frame_s = animacao["frames"], animacao["frame_ms"] / 1000
-        repeat = animacao["repeat"]
-        total_s = self.limite_total_ms / 1000 if repeat is None else len(quadros) * frame_s * repeat
-        inicio = time.monotonic()
-        fim = inicio + total_s
         try:
+            quadros, frame_s = animacao["frames"], animacao["frame_ms"] / 1000
+            repeat = animacao.get("repeat")  # ausente = null = até o limite
+            total_s = self.limite_total_ms / 1000 if repeat is None else len(quadros) * frame_s * repeat
+            inicio = time.monotonic()
+            fim = inicio + total_s
             concluiu = self._voltas(quadros, linhas, colunas, frame_s, repeat, inicio, fim, parar)
         except Exception:
             log.exception("falha ao tocar a animação")
