@@ -15,6 +15,8 @@ const MESSAGES: Record<string, string> = {
 	dimensions_mismatch:
 		"O tamanho do quadro é diferente do tamanho do display físico.",
 	invalid_frame: "Quadro inválido.",
+	invalid_animation:
+		"Animação inválida: confira os quadros, a duração de cada quadro e o número de repetições.",
 	display_unavailable: "O display não está disponível no momento.",
 };
 

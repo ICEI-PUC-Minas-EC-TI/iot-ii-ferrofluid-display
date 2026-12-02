@@ -116,6 +116,12 @@ describe("errorMessage", () => {
 		);
 	});
 
+	it("traduz invalid_animation", () => {
+		expect(errorMessage(new ApiError("invalid_animation", 400, "x"))).toBe(
+			"Animação inválida: confira os quadros, a duração de cada quadro e o número de repetições.",
+		);
+	});
+
 	it("usa mensagem genérica para código ou erro desconhecido", () => {
 		const generica = "Algo deu errado. Tente novamente.";
 		expect(errorMessage(new ApiError("zzz", 500, "x"))).toBe(generica);
