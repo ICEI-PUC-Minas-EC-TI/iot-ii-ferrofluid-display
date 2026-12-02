@@ -55,4 +55,6 @@ Decidido em 2026-12-02. Interface: ver [`frontend.md`](../architecture/frontend.
 - Se o Pi cair no meio da animação, ela some; o backend só sabe que o Pi **aceitou**, não que terminou.
 - O corte em 30 s e o apagar ao fim reduzem, mas não resolvem, a pendência de segurança do ADR 0007 (quadro
   único ainda mantém as bobinas energizadas até o próximo).
+- A verificação até agora são testes unitários e uma simulação só do firmware: backend e frontend não foram
+  rodados juntos de ponta a ponta, os testes de integração do backend com MySQL não rodaram e o Pi não foi testado.
 - Animações no histórico ou nos favoritos ficam para depois e exigiriam outra tabela e outro carrossel.

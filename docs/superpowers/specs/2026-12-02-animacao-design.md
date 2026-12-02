@@ -2,7 +2,7 @@
 
 - **Data:** 2026-12-02
 - **Branch:** `feat/animacao`
-- **Status:** rascunho, aguardando aprovação
+- **Status:** aprovada; implementada (ver [ADR 0008](../../adr/0008-animacao.md))
 - **Depende de:** [ADR 0005](../../adr/0005-integracao-frontend-backend.md), [ADR 0006](../../adr/0006-carrossel-de-quadros.md), [ADR 0007](../../adr/0007-protocolo-backend-firmware.md)
 
 ## Intenção

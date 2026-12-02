@@ -15,8 +15,8 @@ pnpm build
 ## O que o frontend faz
 
 Só controla o display: o usuário monta um **quadro** clicando (ou arrastando sobre) **pixels** e o
-envia ao display. Pixel desligado é branco; ligado é preto. Há duas visões: **Controle** (grade +
-botões Enviar e Limpar quadro) e **Configurações** (`cols` e `rows`). Telemetria está fora do escopo,
+envia ao display. Pixel desligado é branco; ligado é preto. Há três visões: **Frame** (grade +
+botões Enviar e Limpar quadro), **Animação** (sequência de quadros) e **Configurações** (`cols` e `rows`). Telemetria está fora do escopo,
 mas a estrutura não impede novas telas.
 
 ## Login
@@ -87,7 +87,7 @@ O botão **Histórico** (vidro, na lateral esquerda; no celular, no canto inferi
   `{rows, columns, data}` (0/1 achatado); a UI tem estados de enviando, sucesso e erro.
 - **Organização:** por funcionalidade (`src/features/display-control/`, `src/features/settings/`, `src/features/history/`).
 
-## Animação (implementado (falta validar no Pi e medir a duração mínima por quadro))
+## Animação (implementado; falta validar no Pi e medir a duração mínima por quadro)
 
 Nova aba **Animação** (abas: Frame, Animação, Configurações), com timeline de quadros, prévia na tela e
 envio por `POST /animations`. Comportamento e regras de tempo: [ADR 0008](../adr/0008-animacao.md) e a
