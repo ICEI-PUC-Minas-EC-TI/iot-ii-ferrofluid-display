@@ -179,6 +179,29 @@ describe("AnimationPanel", () => {
 		expect(screen.getByRole("button", { name: "Prévia" })).toBeInTheDocument();
 	});
 
+	it("na prévia, Limpar quadro fica aria-disabled e não despacha", () => {
+		vi.useFakeTimers();
+		const { dispatch } = setup();
+		fireEvent.click(screen.getByRole("button", { name: "Prévia" }));
+		const limpar = screen.getByRole("button", { name: "Limpar quadro" });
+		expect(limpar).toHaveAttribute("aria-disabled", "true");
+		fireEvent.click(limpar);
+		expect(dispatch).not.toHaveBeenCalled();
+	});
+
+	it("na prévia, o canvas ignora edição por teclado", () => {
+		vi.useFakeTimers();
+		const { dispatch } = setup();
+		fireEvent.click(screen.getByRole("button", { name: "Prévia" }));
+		const pixel = screen.getByRole("button", {
+			name: "Pixel linha 1, coluna 1",
+		});
+		fireEvent.keyDown(pixel, { key: " " });
+		fireEvent.keyDown(pixel, { key: "Enter" });
+		fireEvent.click(pixel);
+		expect(dispatch).not.toHaveBeenCalled();
+	});
+
 	it("a prévia termina sozinha", () => {
 		vi.useFakeTimers();
 		setup();
