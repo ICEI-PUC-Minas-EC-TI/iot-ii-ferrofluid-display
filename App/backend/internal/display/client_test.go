@@ -4,6 +4,7 @@ import (
 	"context"
 	"encoding/json"
 	"errors"
+	"io"
 	"net/http"
 	"net/http/httptest"
 	"testing"
@@ -130,3 +131,68 @@ func TestSemConexaoOuTimeout(t *testing.T) {
 		t.Errorf("timeout: err = %v, quer ErrUnavailable", err)
 	}
 }
+
+func TestSendAnimationEntregaAAnimacao(t *testing.T) {
+	var metodo, caminho, corpo string
+	c := firmwareFalso(t, func(w http.ResponseWriter, r *http.Request) {
+		metodo, caminho = r.Method, r.URL.Path
+		b, _ := io.ReadAll(r.Body)
+		corpo = string(b)
+		w.WriteHeader(http.StatusNoContent)
+	})
+	a := Animation{Rows: 1, Columns: 2, FrameMS: MinFrameMS, Frames: [][]int{{1, 0}, {0, 1}}}
+	if err := c.SendAnimation(context.Background(), a); err != nil {
+		t.Fatalf("erro inesperado: %v", err)
+	}
+	if metodo != http.MethodPost || caminho != "/animation" {
+		t.Errorf("requisição = %s %s", metodo, caminho)
+	}
+	quer := `{"rows":1,"columns":2,"frame_ms":200,"repeat":null,"frames":[[1,0],[0,1]]}`
+	if corpo != quer {
+		t.Errorf("corpo = %s, quer %s", corpo, quer)
+	}
+}
+
+func TestSendAnimationRepassaRecusaDoFirmware(t *testing.T) {
+	for _, code := range []string{CodeInvalidAnimation, CodeDimensionsMismatch} {
+		t.Run(code, func(t *testing.T) {
+			c := firmwareFalso(t, responde(422, `{"error":{"code":"`+code+`","message":"recusada"}}`))
+			err := c.SendAnimation(context.Background(), Animation{Rows: 1, Columns: 1, FrameMS: MinFrameMS, Frames: [][]int{{1}}})
+			var ve *ValidationError
+			if !errors.As(err, &ve) || ve.Code != code || ve.Message != "recusada" {
+				t.Fatalf("err = %v, quer ValidationError %s", err, code)
+			}
+		})
+	}
+}
+
+func TestSendAnimationIndisponivel(t *testing.T) {
+	casos := map[string]http.HandlerFunc{
+		"500":                responde(500, "boom"),
+		"422 sem código":     responde(422, `{"error":{"code":"outro"}}`),
+		"token errado (401)": nil,
+		"timeout": func(w http.ResponseWriter, r *http.Request) {
+			select {
+			case <-time.After(time.Second):
+			case <-r.Context().Done():
+			}
+		},
+	}
+	for nome, h := range casos {
+		t.Run(nome, func(t *testing.T) {
+			c := firmwareFalso(t, h)
+			if h == nil {
+				c.token = "errado"
+			}
+			if nome == "timeout" {
+				c.client.Timeout = 50 * time.Millisecond
+			}
+			a := Animation{Rows: 1, Columns: 1, FrameMS: MinFrameMS, Frames: [][]int{{1}}}
+			if err := c.SendAnimation(context.Background(), a); !errors.Is(err, ErrUnavailable) {
+				t.Errorf("err = %v, quer ErrUnavailable", err)
+			}
+		})
+	}
+}
+
+var _ AnimationSink = (*HTTPClient)(nil)
