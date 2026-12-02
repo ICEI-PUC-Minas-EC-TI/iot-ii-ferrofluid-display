@@ -13,12 +13,13 @@ const json = (status: number, body?: unknown) =>
 const apiError = (status: number, code: string) =>
 	json(status, { error: { code, message: code } });
 
-/** Backend em memória (auth, display, quadros e histórico); o resto responde 404. */
+/** Backend em memória (auth, display, quadros, animações e histórico); o resto responde 404. */
 export function installFakeApi(
 	options: { display?: { rows: number; columns: number } } = {},
 ) {
 	const display = options.display ?? { rows: 9, columns: 16 };
 	const frames: { rows: number; columns: number; data: number[] }[] = [];
+	const animations: Record<string, unknown>[] = [];
 	const history: {
 		id: number;
 		rows: number;
@@ -79,10 +80,16 @@ export function installFakeApi(
 			history.length = Math.min(history.length, 10);
 			return json(204);
 		}
+		if (path === "/animations" && init?.method === "POST") {
+			if (body.rows !== display.rows || body.columns !== display.columns)
+				return apiError(422, "dimensions_mismatch");
+			animations.push(body);
+			return json(204);
+		}
 		if (path === "/frames/history" && (init?.method ?? "GET") === "GET")
 			return json(200, { items: history });
 		return apiError(404, "not_found");
 	});
 	vi.stubGlobal("fetch", fetchMock);
-	return { fetchMock, users, frames, history, display };
+	return { fetchMock, users, frames, animations, history, display };
 }
