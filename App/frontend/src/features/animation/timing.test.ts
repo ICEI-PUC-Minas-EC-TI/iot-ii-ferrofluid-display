@@ -78,6 +78,24 @@ describe("timingIssue", () => {
 		expect(timingIssue(10, 500, { ...comLoop, times: 7 })).toMatch(/30 s/);
 	});
 
+	it("aceita os limites exatos da duração do quadro", () => {
+		expect(timingIssue(1, MIN_FRAME_MS, semLoop)).toBeNull();
+		expect(timingIssue(1, MAX_TOTAL_MS, semLoop)).toBeNull();
+	});
+
+	it("rejeita repetições que não são inteiro maior ou igual a 1", () => {
+		for (const times of [0, 2.5, Number.NaN, -1]) {
+			expect(timingIssue(2, 500, { ...comLoop, times })).toMatch(/repetições/i);
+		}
+	});
+
+	it("rejeita duração do quadro e número de quadros não inteiros", () => {
+		expect(timingIssue(2, 250.5, semLoop)).toMatch(/inteir/i);
+		expect(timingIssue(2, Number.NaN, semLoop)).toMatch(/inteir/i);
+		expect(timingIssue(1.5, 500, semLoop)).toMatch(/inteir/i);
+		expect(timingIssue(0, 500, semLoop)).toMatch(/quadros/i);
+	});
+
 	it("aceita repetição que fecha exatamente 30 s", () => {
 		expect(timingIssue(10, 500, { ...comLoop, times: 6 })).toBeNull();
 	});

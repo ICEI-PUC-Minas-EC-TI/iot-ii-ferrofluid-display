@@ -26,6 +26,7 @@ describe("animationReducer", () => {
 		expect(state.selected).toBe(1);
 		expect(state.frames[1]).toEqual(state.frames[0]);
 		expect(state.frames[1]).not.toBe(state.frames[0]);
+		expect(state.frames[1][0][0]).toBe(true);
 	});
 
 	it("add no máximo de quadros devolve o mesmo estado", () => {
@@ -88,6 +89,33 @@ describe("animationReducer", () => {
 		expect(
 			animationReducer(state, { type: "setFrameMs", ms: 800 }).frameMs,
 		).toBe(800);
+	});
+
+	it("setFrameMs arredonda valores não inteiros", () => {
+		const state = createAnimation(1, 1);
+		expect(
+			animationReducer(state, { type: "setFrameMs", ms: 250.5 }).frameMs,
+		).toBe(251);
+	});
+
+	it("setFrameMs com NaN ou infinito devolve o mesmo estado", () => {
+		const state = createAnimation(1, 1);
+		expect(
+			animationReducer(state, { type: "setFrameMs", ms: Number.NaN }),
+		).toBe(state);
+		expect(
+			animationReducer(state, {
+				type: "setFrameMs",
+				ms: Number.POSITIVE_INFINITY,
+			}),
+		).toBe(state);
+	});
+
+	it("setFrameMs com o valor atual devolve o mesmo estado", () => {
+		const state = createAnimation(1, 1);
+		expect(
+			animationReducer(state, { type: "setFrameMs", ms: state.frameMs }),
+		).toBe(state);
 	});
 
 	it("setRepeat troca a repetição", () => {

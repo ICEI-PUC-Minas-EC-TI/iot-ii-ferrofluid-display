@@ -36,12 +36,18 @@ export function timingIssue(
 	frameMs: number,
 	repeat: Repeat,
 ): string | null {
+	if (!Number.isInteger(frames) || frames < 1)
+		return "A animação deve ter um número inteiro de quadros, de no mínimo 1.";
+	if (!Number.isInteger(frameMs))
+		return "A duração do quadro deve ser um número inteiro de milissegundos.";
 	if (frameMs < MIN_FRAME_MS || frameMs > MAX_TOTAL_MS)
 		return `A duração do quadro deve ficar entre ${MIN_FRAME_MS} ms e ${MAX_TOTAL_MS} ms.`;
 	const volta = frames * frameMs;
 	if (volta > MAX_TOTAL_MS)
 		return "Uma volta da animação passa de 30 s. Remova quadros ou diminua a duração.";
 	const vezes = effectiveRepeat(repeat);
+	if (vezes !== null && (!Number.isInteger(vezes) || vezes < 1))
+		return "As repetições devem ser um inteiro maior ou igual a 1.";
 	if (vezes !== null && volta * vezes > MAX_TOTAL_MS)
 		return "A animação com essas repetições passa de 30 s. Diminua as repetições.";
 	return null;

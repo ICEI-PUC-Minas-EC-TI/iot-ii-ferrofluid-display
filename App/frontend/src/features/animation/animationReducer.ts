@@ -77,7 +77,11 @@ export function animationReducer(
 				return state;
 			return { ...state, selected: action.index };
 		case "setFrameMs": {
-			const ms = Math.min(MAX_TOTAL_MS, Math.max(MIN_FRAME_MS, action.ms));
+			if (!Number.isFinite(action.ms)) return state;
+			const ms = Math.min(
+				MAX_TOTAL_MS,
+				Math.max(MIN_FRAME_MS, Math.round(action.ms)),
+			);
 			return ms === state.frameMs ? state : { ...state, frameMs: ms };
 		}
 		case "setRepeat":
