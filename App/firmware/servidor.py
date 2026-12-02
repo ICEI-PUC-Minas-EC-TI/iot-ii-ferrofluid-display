@@ -13,6 +13,7 @@ import sys
 import threading
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
+from animacao import Reprodutor
 from display import Display, ErroConfig, ErroQuadro, SaidaPCA9685, SaidaSimulada, carregar_config
 
 LIMITE_CORPO = 1 << 20  # 1 MiB, o mesmo teto do backend
@@ -20,7 +21,9 @@ LIMITE_CORPO = 1 << 20  # 1 MiB, o mesmo teto do backend
 log = logging.getLogger("servidor")
 
 
-def criar_servidor(display, token, porta, host="0.0.0.0"):
+def criar_servidor(display, token, porta, host="0.0.0.0", reprodutor=None):
+    if reprodutor is None:
+        reprodutor = Reprodutor(display)
     esperado = f"Bearer {token}".encode()
 
     class Handler(BaseHTTPRequestHandler):
@@ -56,7 +59,9 @@ def criar_servidor(display, token, porta, host="0.0.0.0"):
                 self._responder(200, display.dimensoes())
 
         def do_POST(self):
-            if self.path != "/frame":
+            rotas = {"/frame": self._frame, "/animation": self._animacao}
+            tratar = rotas.get(self.path)
+            if tratar is None:
                 self.close_connection = True
                 return self._erro(404, "not_found", "rota não encontrada")
             if not self._autorizado():
@@ -69,17 +74,25 @@ def criar_servidor(display, token, porta, host="0.0.0.0"):
                 self.close_connection = True
                 return self._erro(413, "payload_too_large", "corpo maior que 1 MiB ou sem Content-Length válido")
             try:
-                quadro = json.loads(self.rfile.read(tamanho))
+                corpo = json.loads(self.rfile.read(tamanho))
             except (json.JSONDecodeError, UnicodeDecodeError):
                 return self._erro(400, "invalid_json", "corpo não é JSON válido")
             try:
-                display.aplicar(quadro)
+                tratar(corpo)
             except ErroQuadro as erro:
                 return self._erro(422, erro.codigo, erro.mensagem)
             except Exception:
-                log.exception("falha ao aplicar o quadro")
+                log.exception("falha ao escrever no display")
                 return self._erro(500, "internal_error", "falha ao escrever no display")
             self._responder(204)
+
+        def _frame(self, quadro):
+            display.validar(quadro)  # um quadro inválido não interrompe a animação em curso
+            reprodutor.cancelar()
+            display.aplicar(quadro)
+
+        def _animacao(self, animacao):
+            reprodutor.iniciar(animacao)
 
     return ThreadingHTTPServer((host, porta), Handler)
 
@@ -105,7 +118,8 @@ def main():
     else:
         saida = SaidaPCA9685({endereco for endereco, _ in cfg["pixels"]}, cfg["frequencia_pwm_hz"])
     display = Display(cfg, saida)
-    servidor = criar_servidor(display, token, cfg["porta"])
+    reprodutor = Reprodutor(display)
+    servidor = criar_servidor(display, token, cfg["porta"], reprodutor=reprodutor)
 
     def encerrar(*_):
         threading.Thread(target=servidor.shutdown, daemon=True).start()
@@ -118,6 +132,7 @@ def main():
         servidor.serve_forever()
     finally:
         servidor.server_close()
+        reprodutor.cancelar()  # a thread da animação não pode escrever depois do fechar
         display.fechar()  # desliga todas as bobinas
         log.info("encerrado; bobinas desligadas")
 

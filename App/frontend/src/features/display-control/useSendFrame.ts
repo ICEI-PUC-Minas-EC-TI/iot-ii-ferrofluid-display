@@ -1,13 +1,14 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { errorMessage } from "../../services/errorMessages";
 import { type SendFrame, sendFrame } from "../../services/sendFrame";
-import type { Frame } from "./frame";
 
 export type SendStatus = "idle" | "sending" | "success" | "error";
 
 export const SUCCESS_RESET_MS = 2000;
 
-export function useSendFrame(send: SendFrame = sendFrame) {
+export function useSendAction<A extends unknown[]>(
+	send: (...args: A) => Promise<void>,
+) {
 	const [status, setStatus] = useState<SendStatus>("idle");
 	const [error, setError] = useState<string | null>(null);
 	const inFlight = useRef(false);
@@ -16,14 +17,14 @@ export function useSendFrame(send: SendFrame = sendFrame) {
 	useEffect(() => () => clearTimeout(resetTimer.current), []);
 
 	const run = useCallback(
-		async (frame: Frame, rows: number, cols: number) => {
+		async (...args: A) => {
 			if (inFlight.current) return;
 			inFlight.current = true;
 			clearTimeout(resetTimer.current);
 			setError(null);
 			setStatus("sending");
 			try {
-				await send(frame, rows, cols);
+				await send(...args);
 				setStatus("success");
 				resetTimer.current = setTimeout(
 					() => setStatus("idle"),
@@ -42,4 +43,8 @@ export function useSendFrame(send: SendFrame = sendFrame) {
 	const dismissError = useCallback(() => setError(null), []);
 
 	return { status, send: run, error, dismissError };
+}
+
+export function useSendFrame(send: SendFrame = sendFrame) {
+	return useSendAction(send);
 }

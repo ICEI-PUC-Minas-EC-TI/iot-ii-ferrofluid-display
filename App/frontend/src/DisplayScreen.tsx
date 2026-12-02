@@ -5,11 +5,20 @@ import { ConfirmModal } from "./components/ConfirmModal";
 import { ErrorModal } from "./components/ErrorModal";
 import { GlassSurface } from "./components/GlassSurface";
 import { TabBar } from "./components/TabBar";
+import { AnimationPanel } from "./features/animation/AnimationPanel";
+import {
+	animationReducer,
+	createAnimation,
+} from "./features/animation/animationReducer";
+import { effectiveRepeat } from "./features/animation/timing";
 import { DisplayControl } from "./features/display-control/DisplayControl";
 import { createFrame } from "./features/display-control/frame";
 import { frameReducer } from "./features/display-control/frameReducer";
 import { frameSvgAspectRatio } from "./features/display-control/frameSvg";
-import { useSendFrame } from "./features/display-control/useSendFrame";
+import {
+	useSendAction,
+	useSendFrame,
+} from "./features/display-control/useSendFrame";
 import { useHistory } from "./features/history/useHistory";
 import { SettingsPanel } from "./features/settings/SettingsPanel";
 import {
@@ -20,10 +29,12 @@ import {
 import { getDisplay } from "./services/display";
 import { errorMessage } from "./services/errorMessages";
 import type { HistoryEntry } from "./services/frames";
+import { sendAnimation } from "./services/sendAnimation";
 import { unflattenFrame } from "./services/sendFrame";
 
 const TABS = [
-	{ id: "controle", label: "Controle" },
+	{ id: "frame", label: "Frame" },
+	{ id: "animacao", label: "Animação" },
 	{ id: "configuracoes", label: "Configurações" },
 ];
 
@@ -40,12 +51,23 @@ function reveal(duration: number, delay = 0) {
 type DisplayScreenProps = { onLogout: () => void };
 
 export function DisplayScreen({ onLogout }: DisplayScreenProps) {
-	const [tab, setTab] = useState("controle");
+	const [tab, setTab] = useState("frame");
 	const [settings, setSettings] = useState(loadSettings);
 	const [frame, dispatch] = useReducer(frameReducer, settings, (s) =>
 		createFrame(s.rows, s.cols),
 	);
+	const [animation, dispatchAnimation] = useReducer(
+		animationReducer,
+		settings,
+		(s) => createAnimation(s.rows, s.cols),
+	);
 	const { status, send, error: sendError, dismissError } = useSendFrame();
+	const {
+		status: animationStatus,
+		send: sendAnimationAction,
+		error: animationError,
+		dismissError: dismissAnimationError,
+	} = useSendAction(sendAnimation);
 	const [displayError, setDisplayError] = useState<string | null>(null);
 	const settingsRef = useRef(settings);
 	settingsRef.current = settings;
@@ -63,6 +85,7 @@ export function DisplayScreen({ onLogout }: DisplayScreenProps) {
 		saveSettings(next);
 		setSettings(next);
 		dispatch({ type: "resize", rows: next.rows, cols: next.cols });
+		dispatchAnimation({ type: "resize", rows: next.rows, cols: next.cols });
 	}
 
 	// Logo depois do login o backend informa o tamanho real; a sobrescrita do usuário tem precedência.
@@ -148,12 +171,29 @@ export function DisplayScreen({ onLogout }: DisplayScreenProps) {
 					id={`painel-${tab}`}
 					aria-labelledby={`tab-${tab}`}
 				>
-					{tab === "controle" ? (
+					{tab === "frame" ? (
 						<DisplayControl
 							frame={frame}
 							dispatch={dispatch}
 							status={status}
 							onSend={() => send(frame, settings.rows, settings.cols)}
+						/>
+					) : tab === "animacao" ? (
+						<AnimationPanel
+							state={animation}
+							dispatch={dispatchAnimation}
+							status={animationStatus}
+							onSend={() =>
+								sendAnimationAction(
+									{
+										frames: animation.frames,
+										frameMs: animation.frameMs,
+										repeat: effectiveRepeat(animation.repeat),
+									},
+									settings.rows,
+									settings.cols,
+								)
+							}
 						/>
 					) : (
 						<SettingsPanel
@@ -208,10 +248,11 @@ export function DisplayScreen({ onLogout }: DisplayScreenProps) {
 				onCancel={() => setPendingEntry(null)}
 			/>
 			<ErrorModal
-				message={displayError ?? sendError}
+				message={displayError ?? sendError ?? animationError}
 				onClose={() => {
 					setDisplayError(null);
 					dismissError();
+					dismissAnimationError();
 				}}
 			/>
 		</main>

@@ -67,19 +67,48 @@ func (c *HTTPClient) Send(ctx context.Context, f Frame) error {
 	case http.StatusNoContent:
 		return nil
 	case http.StatusUnprocessableEntity:
-		var e struct {
-			Error struct {
-				Code    string `json:"code"`
-				Message string `json:"message"`
-			} `json:"error"`
-		}
-		err := json.NewDecoder(io.LimitReader(resp.Body, maxResponseBytes)).Decode(&e)
-		if err == nil && (e.Error.Code == CodeDimensionsMismatch || e.Error.Code == CodeInvalidFrame) {
-			return &ValidationError{Code: e.Error.Code, Message: e.Error.Message}
-		}
-		return fmt.Errorf("%w: 422 sem código conhecido", ErrUnavailable)
+		return refusal(resp)
 	}
 	return unexpected(resp)
+}
+
+// SendAnimation entrega a animação e só retorna nil quando o firmware a aceitou (204); ela então
+// toca no próprio firmware. A recusa por dimensão ou conteúdo volta como *ValidationError.
+func (c *HTTPClient) SendAnimation(ctx context.Context, a Animation) error {
+	body, err := json.Marshal(a)
+	if err != nil {
+		return err
+	}
+	resp, err := c.do(ctx, http.MethodPost, "/animation", body)
+	if err != nil {
+		return err
+	}
+	defer drain(resp)
+	switch resp.StatusCode {
+	case http.StatusNoContent:
+		return nil
+	case http.StatusUnprocessableEntity:
+		return refusal(resp)
+	}
+	return unexpected(resp)
+}
+
+// refusal traduz um 422 do firmware em *ValidationError; sem código conhecido vira ErrUnavailable.
+func refusal(resp *http.Response) error {
+	var e struct {
+		Error struct {
+			Code    string `json:"code"`
+			Message string `json:"message"`
+		} `json:"error"`
+	}
+	err := json.NewDecoder(io.LimitReader(resp.Body, maxResponseBytes)).Decode(&e)
+	switch e.Error.Code {
+	case CodeDimensionsMismatch, CodeInvalidFrame, CodeInvalidAnimation:
+		if err == nil {
+			return &ValidationError{Code: e.Error.Code, Message: e.Error.Message}
+		}
+	}
+	return fmt.Errorf("%w: 422 sem código conhecido", ErrUnavailable)
 }
 
 func (c *HTTPClient) do(ctx context.Context, method, path string, body []byte) (*http.Response, error) {
