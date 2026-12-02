@@ -60,10 +60,17 @@ journalctl -u ferrofluid-display -f    # log
 Para atualizar, copie a pasta de novo e rode `sudo systemctl restart ferrofluid-display`. No backend,
 `DISPLAY_URL=http://<IP fixo do Pi>:8000`. Reserve o IP no roteador: o container não resolve `.local`.
 
+## Animação (a implementar)
+
+`POST /animation` (mesmo token), com a sequência inteira; o firmware toca sozinho, com relógio próprio, até
+30 s, e apaga todas as bobinas no fim. `/frame` ou `/animation` válidos cancelam a animação em curso.
+Contrato e regras de tempo: [ADR 0008](../adr/0008-animacao.md).
+
 ## Pendências
 
 - **Segurança:** um quadro mantém as bobinas energizadas até o próximo, sem desligamento automático. Volta
   à mesa depois de medir corrente e temperatura (ADR 0007).
+- Duração mínima por quadro da animação: a medir na bancada (ADR 0008).
 - A corrente real por eletroímã e o aquecimento do ULN2803 não foram medidos (ADR 0001).
 
 ## A definir

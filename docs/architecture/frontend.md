@@ -87,6 +87,12 @@ O botão **Histórico** (vidro, na lateral esquerda; no celular, no canto inferi
   `{rows, columns, data}` (0/1 achatado); a UI tem estados de enviando, sucesso e erro.
 - **Organização:** por funcionalidade (`src/features/display-control/`, `src/features/settings/`, `src/features/history/`).
 
+## Animação (a implementar)
+
+Nova aba **Animação** (abas: Frame, Animação, Configurações), com timeline de quadros, prévia na tela e
+envio por `POST /animations`. Comportamento e regras de tempo: [ADR 0008](../adr/0008-animacao.md) e a
+[spec](../superpowers/specs/2026-12-02-animacao-design.md).
+
 ## A definir
 
 - Interface dos favoritos (os endpoints já existem, [ADR 0004](../adr/0004-backend.md)); reaproveita o `CarouselOverlay`, com giro para a direita.

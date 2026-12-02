@@ -39,6 +39,7 @@ Termos de domínio do projeto Display de Ferrofluido. Este é o glossário que o
 | **Pixel** | Unidade endereçável da matriz; corresponde a exatamente um eletroímã. |
 | **Pixel ligado / desligado** | Ligado: eletroímã energizado, o ferrofluido forma pico. Desligado: eletroímã sem corrente. Na interface, ligado é preto e desligado é branco. |
 | **Quadro** | Estado de todos os pixels em um instante: o que o usuário monta e envia ao display. |
+| **Animação** | Sequência de quadros com duração por quadro e repetição, que o firmware toca sozinho por até 30 s e, ao terminar, apaga todas as bobinas. Não entra no histórico nem nos favoritos. A implementar. Ver [ADR 0008](./docs/adr/0008-animacao.md). |
 | **Usuário** | Pessoa cadastrada que se autentica para enviar quadros. Identificada por email ou nome de usuário, ambos únicos. |
 | **Histórico** | Os últimos 10 quadros que um usuário enviou com sucesso ao display. Ao exceder 10, o mais antigo sai. |
 | **Favorito** | Quadro que o usuário salvou com um nome. É uma cópia independente: continua existindo mesmo depois de sair do histórico. |
