@@ -77,9 +77,10 @@ class Reprodutor:
         quadros, frame_s = animacao["frames"], animacao["frame_ms"] / 1000
         repeat = animacao["repeat"]
         total_s = self.limite_total_ms / 1000 if repeat is None else len(quadros) * frame_s * repeat
-        fim = time.monotonic() + total_s
+        inicio = time.monotonic()
+        fim = inicio + total_s
         try:
-            concluiu = self._voltas(quadros, linhas, colunas, frame_s, repeat, fim, parar)
+            concluiu = self._voltas(quadros, linhas, colunas, frame_s, repeat, inicio, fim, parar)
         except Exception:
             log.exception("falha ao tocar a animação")
             concluiu = True
@@ -89,18 +90,22 @@ class Reprodutor:
             except Exception:
                 log.exception("falha ao apagar o display ao fim da animação")
 
-    def _voltas(self, quadros, linhas, colunas, frame_s, repeat, fim, parar):
-        """Devolve False se foi cancelada; True se terminou ou foi cortada no limite."""
+    def _voltas(self, quadros, linhas, colunas, frame_s, repeat, inicio, fim, parar):
+        """Devolve False se foi cancelada; True se terminou ou foi cortada no limite.
+
+        Os prazos são absolutos (inicio + k × frame_s): o atraso de um quadro não se acumula."""
         volta = 0
+        k = 0
         while repeat is None or volta < repeat:
             for dados in quadros:
-                restante = fim - time.monotonic()
                 if parar.is_set():
                     return False
-                if restante <= 0:
+                if inicio + k * frame_s >= fim:
                     return True
                 self.display.aplicar({"rows": linhas, "columns": colunas, "data": dados})
-                if parar.wait(min(frame_s, restante)):
+                k += 1
+                espera = min(inicio + k * frame_s, fim) - time.monotonic()
+                if parar.wait(max(espera, 0)):
                     return False
             volta += 1
         return True

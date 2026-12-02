@@ -101,6 +101,13 @@ class TestReprodutor(unittest.TestCase):
         self.assertLess(duracao, LIMITE_MS + 400)
         self.assertEqual([dados(e) for e in self.saida.aplicados], [A, A, ZERO])
 
+    def test_finita_com_total_igual_ao_limite_toca_todos_os_quadros(self):
+        self.reprodutor.iniciar(animacao(frame_ms=5, repeat=20))  # 2 × 5 × 20 = 200 ms = limite
+        self.esperar_fim()
+        tocados = [dados(e) for e in self.saida.aplicados]
+        self.assertEqual(tocados[-1], ZERO)
+        self.assertEqual(len(tocados), 41)
+
     def test_cancelar_para_sem_apagar(self):
         self.reprodutor.iniciar(animacao(frame_ms=20, repeat=None))
         self.esperar_quadros(2)
