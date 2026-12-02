@@ -102,6 +102,15 @@ describe("timingIssue", () => {
 });
 
 describe("previewSteps", () => {
+	it("entradas inválidas devolvem [] sem entrar em laço", () => {
+		expect(previewSteps(2, 0, null)).toEqual([]);
+		expect(previewSteps(2, -5, null)).toEqual([]);
+		expect(previewSteps(2, Number.NaN, null)).toEqual([]);
+		expect(previewSteps(2, 1.5, null)).toEqual([]);
+		expect(previewSteps(0, 500, null)).toEqual([]);
+		expect(previewSteps(1.5, 500, 2)).toEqual([]);
+	});
+
 	it("2 quadros × 2 repetições percorre 0,1,0,1", () => {
 		const steps = previewSteps(2, 500, 2);
 		expect(steps.map((s) => s.index)).toEqual([0, 1, 0, 1]);

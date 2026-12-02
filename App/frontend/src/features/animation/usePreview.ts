@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import type { Frame } from "../display-control/frame";
 import { previewSteps } from "./timing";
 
@@ -14,10 +14,6 @@ export function usePreview(
 	const count = frames.length;
 	const [index, setIndex] = useState<number | null>(null);
 	const timer = useRef<ReturnType<typeof setTimeout>>(undefined);
-	const steps = useMemo(
-		() => (count > 0 ? previewSteps(count, frameMs, repeat) : []),
-		[count, frameMs, repeat],
-	);
 
 	const stop = useCallback(() => {
 		clearTimeout(timer.current);
@@ -26,6 +22,11 @@ export function usePreview(
 
 	const start = useCallback(() => {
 		clearTimeout(timer.current);
+		if (count < 1 || !Number.isInteger(frameMs) || frameMs < 1) {
+			setIndex(null);
+			return;
+		}
+		const steps = previewSteps(count, frameMs, repeat);
 		const play = (n: number) => {
 			if (n >= steps.length) {
 				setIndex(null);
@@ -35,11 +36,15 @@ export function usePreview(
 			timer.current = setTimeout(() => play(n + 1), steps[n].ms);
 		};
 		play(0);
-	}, [steps]);
+	}, [count, frameMs, repeat]);
 
-	// Parâmetros novos invalidam a prévia em curso; desmontar cancela o timer.
-	// biome-ignore lint/correctness/useExhaustiveDependencies: `steps` muda junto com os parâmetros e é o gatilho da parada.
-	useEffect(() => stop, [stop, steps]);
+	// Desmontar só cancela o timer, sem setState.
+	useEffect(() => () => clearTimeout(timer.current), []);
+
+	// `start` só muda de identidade quando quadros, duração ou repetição mudam;
+	// parâmetros novos invalidam a prévia em curso.
+	// biome-ignore lint/correctness/useExhaustiveDependencies: `start` é o gatilho da parada.
+	useEffect(() => stop(), [start, stop]);
 
 	return { index, playing: index !== null, start, stop };
 }

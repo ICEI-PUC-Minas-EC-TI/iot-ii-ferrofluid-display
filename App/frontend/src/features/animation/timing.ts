@@ -58,6 +58,8 @@ export function previewSteps(
 	frameMs: number,
 	repeat: number | null,
 ): { index: number; ms: number }[] {
+	if (!Number.isInteger(frames) || frames < 1) return [];
+	if (!Number.isInteger(frameMs) || frameMs < 1) return [];
 	const total = totalMs(frames, frameMs, repeat);
 	const steps: { index: number; ms: number }[] = [];
 	let elapsed = 0;

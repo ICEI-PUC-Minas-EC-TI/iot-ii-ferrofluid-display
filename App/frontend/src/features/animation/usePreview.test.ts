@@ -108,4 +108,43 @@ describe("usePreview", () => {
 		expect(result.current).toMatchObject({ index: null, playing: false });
 		expect(vi.getTimerCount()).toBe(0);
 	});
+
+	it("start com frameMs 0 e repeat null não trava e não toca", () => {
+		const { result } = renderHook(() => usePreview(frames(2), 0, null));
+		act(() => result.current.start());
+		expect(result.current).toMatchObject({ index: null, playing: false });
+		expect(vi.getTimerCount()).toBe(0);
+	});
+
+	it("trocar frameMs durante a prévia a interrompe", () => {
+		const { result, rerender } = renderHook(
+			({ ms }) => usePreview(frames(2), ms, 2),
+			{ initialProps: { ms: 200 } },
+		);
+		act(() => result.current.start());
+		rerender({ ms: 300 });
+		expect(result.current).toMatchObject({ index: null, playing: false });
+		expect(vi.getTimerCount()).toBe(0);
+	});
+
+	it("trocar repeat durante a prévia a interrompe", () => {
+		const { result, rerender } = renderHook(
+			({ r }) => usePreview(frames(2), 200, r),
+			{ initialProps: { r: 2 as number | null } },
+		);
+		act(() => result.current.start());
+		rerender({ r: null });
+		expect(result.current).toMatchObject({ index: null, playing: false });
+		expect(vi.getTimerCount()).toBe(0);
+	});
+
+	it("depois do stop, index segue null mesmo passando tempo", () => {
+		const { result } = renderHook(() => usePreview(frames(2), 200, 2));
+		act(() => result.current.start());
+		act(() => result.current.stop());
+		act(() => {
+			vi.advanceTimersByTime(5000);
+		});
+		expect(result.current).toMatchObject({ index: null, playing: false });
+	});
 });
