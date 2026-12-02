@@ -59,7 +59,7 @@ quadros, auth, histórico e favoritos).
 - Endpoints, regras de histórico e favoritos, pacotes em `internal/`, formato de erro, logs, testes
   e ordem das 5 fatias: ver o ADR.
 
-## Animação (a implementar)
+## Animação (implementado (falta validar no Pi e medir a duração mínima por quadro))
 
 `POST /api/v1/animations` valida a sequência (limite de 30 s no total) e a repassa ao firmware, sem gravar
 histórico. Contrato, erros e regras de tempo: [ADR 0008](../adr/0008-animacao.md).

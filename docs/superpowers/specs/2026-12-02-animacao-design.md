@@ -99,8 +99,9 @@ segue o mesmo formato do `POST /frame` atual.
   edita a partir daí. (Quadro vazio exigiria limpar toda vez.)
 - Há como **remover** o quadro selecionado (sem isso a timeline só cresce); a animação mantém ao menos
   1 quadro.
-- Mudar o tamanho do display (aba Configurações) com uma animação montada **exige confirmação**, porque
-  os quadros são redimensionados, como no quadro único.
+- Mudar o tamanho do display (aba Configurações) com uma animação montada **não exige confirmação
+  extra**: a sobrescrita já pede confirmação em Configurações e todos os quadros da animação são
+  redimensionados. Regra em [ADR 0008](../../adr/0008-animacao.md).
 - Cortar em 30 s é exato, mesmo no meio de um quadro.
 
 ## Fica para quem constrói

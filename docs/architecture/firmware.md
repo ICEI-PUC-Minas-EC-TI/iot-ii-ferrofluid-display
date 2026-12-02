@@ -60,7 +60,7 @@ journalctl -u ferrofluid-display -f    # log
 Para atualizar, copie a pasta de novo e rode `sudo systemctl restart ferrofluid-display`. No backend,
 `DISPLAY_URL=http://<IP fixo do Pi>:8000`. Reserve o IP no roteador: o container não resolve `.local`.
 
-## Animação (a implementar)
+## Animação (implementado (falta validar no Pi e medir a duração mínima por quadro))
 
 `POST /animation` (mesmo token), com a sequência inteira; o firmware toca sozinho, com relógio próprio, até
 30 s, e apaga todas as bobinas no fim. `/frame` ou `/animation` válidos cancelam a animação em curso.

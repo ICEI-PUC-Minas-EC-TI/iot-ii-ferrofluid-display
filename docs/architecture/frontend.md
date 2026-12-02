@@ -87,7 +87,7 @@ O botão **Histórico** (vidro, na lateral esquerda; no celular, no canto inferi
   `{rows, columns, data}` (0/1 achatado); a UI tem estados de enviando, sucesso e erro.
 - **Organização:** por funcionalidade (`src/features/display-control/`, `src/features/settings/`, `src/features/history/`).
 
-## Animação (a implementar)
+## Animação (implementado (falta validar no Pi e medir a duração mínima por quadro))
 
 Nova aba **Animação** (abas: Frame, Animação, Configurações), com timeline de quadros, prévia na tela e
 envio por `POST /animations`. Comportamento e regras de tempo: [ADR 0008](../adr/0008-animacao.md) e a

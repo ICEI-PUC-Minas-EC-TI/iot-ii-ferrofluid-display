@@ -1,6 +1,6 @@
 # 0008 — Animação de quadros: o firmware toca sozinho
 
-- **Status:** Aceito; a implementar (duração mínima por quadro em aberto)
+- **Status:** Aceito; implementado (falta validar no Pi e medir a duração mínima por quadro)
 - **Fase da timeline:** Fase 8 — Integração
 - **Depende de:** [ADR 0005](./0005-integracao-frontend-backend.md), [ADR 0006](./0006-carrossel-de-quadros.md), [ADR 0007](./0007-protocolo-backend-firmware.md)
 
